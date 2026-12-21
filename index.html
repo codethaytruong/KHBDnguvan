@@ -9,6 +9,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
 
@@ -249,6 +250,73 @@
         </div>
       </div>
 
+      <!-- AI Compose New Lesson Plan Card (no source file needed) -->
+      <div class="bg-gradient-to-r from-violet-50 via-white to-fuchsia-50 rounded-2xl border border-violet-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-3 bg-gradient-to-r from-violet-700 to-indigo-700 text-white flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <i data-lucide="wand-2" class="w-5 h-5 text-amber-300"></i>
+            <div>
+              <h2 class="font-bold text-sm sm:text-base">Tự soạn giáo án mới bằng AI (không cần có sẵn file gốc)</h2>
+              <p class="text-[11px] text-violet-100">Chạy trực tiếp trên Gemini API Key của bạn • Chuẩn Công văn 5512 & Phụ lục IV</p>
+            </div>
+          </div>
+          <span class="text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-amber-400 text-slate-900">Tùy chọn AI</span>
+        </div>
+
+        <div class="p-4 sm:p-5 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+            <div class="lg:col-span-5">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Tên bài học / Chuyên đề cần soạn</label>
+              <input id="aiComposeTopic" type="text" placeholder="VD: Tây Tiến (Quang Dũng)"
+                class="w-full px-3.5 py-2 text-sm rounded-xl border border-violet-200 bg-white focus:outline-none focus:ring-2 focus:ring-violet-500" />
+            </div>
+            <div class="lg:col-span-3">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Bộ sách giáo khoa</label>
+              <select id="aiComposeBook" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-violet-200 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-violet-500">
+                <option value="Kết nối tri thức với cuộc sống" selected>Kết nối tri thức với cuộc sống</option>
+              </select>
+            </div>
+            <div class="lg:col-span-2">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Số tiết</label>
+              <select id="aiComposePeriods" class="w-full px-3 py-2 text-sm rounded-xl border border-violet-200 bg-white focus:outline-none focus:ring-2 focus:ring-violet-500">
+                <option value="1">1 tiết</option>
+                <option value="2" selected>2 tiết</option>
+                <option value="3">3 tiết</option>
+                <option value="4">4 tiết</option>
+                <option value="5">5 tiết</option>
+                <option value="6">6 tiết</option>
+              </select>
+            </div>
+            <div class="lg:col-span-2 grid grid-cols-2 gap-1.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Tuần</label>
+                <input id="aiComposeStartWeek" type="number" min="1" value="1"
+                  class="w-full px-2 py-2 text-sm text-center rounded-xl border border-violet-200 bg-white focus:outline-none focus:ring-2 focus:ring-violet-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Tiết từ</label>
+                <input id="aiComposeStartPpct" type="number" min="1" value="1"
+                  class="w-full px-2 py-2 text-sm text-center rounded-xl border border-violet-200 bg-white focus:outline-none focus:ring-2 focus:ring-violet-500" />
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-end">
+            <div class="flex-1">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Ghi chú / Yêu cầu riêng bổ sung (tự gộp với Yêu cầu riêng giáo viên đã lưu)</label>
+              <input id="aiComposeNotes" type="text"
+                placeholder="VD: Trọng tâm cho lớp khá giỏi; thêm 1 câu hỏi vận dụng thực tế cuối mỗi tiết; tạo phiếu học tập nhóm..."
+                class="w-full px-3.5 py-2 text-sm rounded-xl border border-violet-200 bg-white focus:outline-none focus:ring-2 focus:ring-violet-500" />
+            </div>
+            <button id="btnAiComposeNew" type="button"
+              class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-700 to-indigo-700 hover:from-violet-800 hover:to-indigo-800 text-white font-bold text-sm shadow-md transition whitespace-nowrap">
+              <i data-lucide="sparkles" class="w-4 h-4 text-amber-300"></i>
+              <span id="btnAiComposeNewText">Tự soạn giáo án bằng AI</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
       <!-- Dual Input Cards -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Card 1: Giáo án gốc -->
@@ -370,6 +438,94 @@
         </div>
       </div>
 
+      <!-- Multi-File Reader & AI Analyzer → Generate New File -->
+      <div class="bg-gradient-to-r from-sky-50 via-white to-emerald-50 rounded-2xl border border-sky-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-3 bg-gradient-to-r from-sky-700 to-teal-700 text-white flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <i data-lucide="file-search" class="w-5 h-5 text-amber-300"></i>
+            <div>
+              <h2 class="font-bold text-sm sm:text-base">Đọc & Phân tích tệp chèn vào → Tạo tệp mới theo yêu cầu</h2>
+              <p class="text-[11px] text-sky-100">Hỗ trợ nhiều tệp cùng lúc (.docx, .pdf, .xlsx, .csv, .txt, .md) • Chạy trên Gemini API cá nhân</p>
+            </div>
+          </div>
+          <span id="refFileCountBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/20">0 tệp</span>
+        </div>
+
+        <div class="p-4 sm:p-5 space-y-3.5">
+          <div id="refFilesDropzone"
+            class="border-2 border-dashed border-sky-300 rounded-2xl p-4 text-center bg-sky-50/50 hover:bg-sky-100/60 transition cursor-pointer">
+            <input id="refFilesInput" type="file" multiple accept=".docx,.pdf,.xlsx,.xls,.csv,.txt,.md,.html,.htm" class="hidden" />
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5">
+              <div class="w-9 h-9 rounded-full bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
+                <i data-lucide="paperclip" class="w-4 h-4"></i>
+              </div>
+              <div class="text-center sm:text-left">
+                <p class="text-sm font-semibold text-slate-800">
+                  Kéo thả hoặc <span class="text-sky-700 underline">chọn một / nhiều tệp</span> để AI đọc & phân tích
+                </p>
+                <p class="text-xs text-slate-500">VD: Chèn đề cương, PDF bài học, bảng điểm Excel, phiếu cũ... để xuất thành tệp mới (.docx / .html)</p>
+              </div>
+            </div>
+          </div>
+
+          <div id="refFilesList" class="hidden flex flex-wrap gap-2"></div>
+
+          <div class="space-y-2">
+            <label for="refAnalyzePrompt" class="block text-xs font-bold text-slate-700">
+              Yêu cầu phân tích & tạo tệp mới (tự gộp với Yêu cầu riêng giáo viên đã lưu)
+            </label>
+            <textarea id="refAnalyzePrompt" rows="2"
+              placeholder="VD: Phân tích tệp đính kèm và soạn thành 1 Phiếu học tập đọc hiểu gồm câu hỏi nhận biết, thông hiểu, vận dụng kèm đáp án gợi ý."
+              class="w-full px-3.5 py-2 text-sm rounded-xl border border-sky-200 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-ref-quick="Phân tích và tóm tắt các ý trọng tâm của tài liệu thành bản ôn tập ngắn gọn, rõ mục lớn I, II, III."
+                  class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white border border-sky-200 text-sky-700 hover:bg-sky-50 transition">+ Tóm tắt ôn tập</button>
+                <button type="button" data-ref-quick="Dựa vào tài liệu đính kèm, tạo 1 Phiếu học tập hoàn chỉnh cho HS kèm hướng dẫn chấm / đáp án gợi ý."
+                  class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white border border-sky-200 text-sky-700 hover:bg-sky-50 transition">+ Tạo Phiếu học tập</button>
+                <button type="button" data-ref-quick="Chuyển đổi toàn bộ tài liệu đính kèm thành kế hoạch bài dạy (giáo án) chuẩn Phụ lục IV, chia tiết hợp lý, đủ Mục tiêu Kiến thức – Kỹ năng."
+                  class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white border border-sky-200 text-sky-700 hover:bg-sky-50 transition">+ Chuyển thành giáo án</button>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="refOutputFilename" type="text" value="Tai_lieu_moi_Ngu_van"
+                  placeholder="Tên tệp xuất ra"
+                  class="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white w-44" />
+                <button id="btnRunRefAnalyze" type="button"
+                  class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs sm:text-sm font-bold shadow transition whitespace-nowrap">
+                  <i data-lucide="sparkles" class="w-4 h-4 text-amber-300"></i>
+                  <span id="btnRunRefAnalyzeText">Phân tích & Tạo tệp mới</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Generated New File Output Preview -->
+          <div id="refResultBox" class="hidden rounded-2xl border border-emerald-200 bg-white overflow-hidden shadow-sm">
+            <div class="px-4 py-2.5 bg-emerald-50 border-b border-emerald-200 flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
+                <i data-lucide="file-check-2" class="w-4 h-4 text-emerald-600"></i>
+                <span id="refResultTitle">Tệp mới đã sẵn sàng</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button id="btnRefExportDocx" type="button"
+                  class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-[11px] font-bold transition">
+                  <i data-lucide="file-down" class="w-3.5 h-3.5"></i> Tải Word (.docx)
+                </button>
+                <button id="btnRefExportHtml" type="button"
+                  class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition">
+                  <i data-lucide="code-2" class="w-3.5 h-3.5"></i> Tải HTML
+                </button>
+                <button id="btnRefPushToEditor" type="button"
+                  class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold transition">
+                  <i data-lucide="arrow-right-circle" class="w-3.5 h-3.5"></i> Đưa vào tách tiết
+                </button>
+              </div>
+            </div>
+            <div id="refResultPreview" class="custom-scroll p-4 max-h-96 overflow-y-auto text-sm leading-relaxed text-slate-800 whitespace-pre-wrap font-serif"></div>
+          </div>
+        </div>
+      </div>
+
       <!-- Parse Options & CTA -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
         <div class="flex flex-wrap items-center gap-4 text-sm">
@@ -403,9 +559,10 @@
       <!-- Toolbar -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
-          <span class="text-xs font-bold text-slate-500 uppercase mr-1">Chế độ xem:</span>
-          <button type="button" data-editmode="period" class="edit-mode-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-rose-600 text-white transition">Theo từng Tiết</button>
-          <button type="button" data-editmode="week" class="edit-mode-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Nhóm theo Tuần</button>
+          <span class="text-xs font-bold text-slate-500 uppercase mr-1">Tách / xem:</span>
+          <button type="button" data-editmode="period" class="edit-mode-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-rose-600 text-white transition">Theo tiết PPCT</button>
+          <button type="button" data-editmode="week" class="edit-mode-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Theo Tuần</button>
+          <button type="button" data-editmode="topic" class="edit-mode-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Theo Bài / Chủ đề</button>
 
           <span class="mx-2 h-5 w-px bg-slate-200 hidden sm:inline"></span>
 
@@ -571,15 +728,22 @@
                   <label class="flex items-center gap-2.5 p-2.5 rounded-xl border cursor-pointer hover:bg-slate-50 has-[:checked]:border-rose-500 has-[:checked]:bg-rose-50">
                     <input type="radio" name="exportScope" value="period" checked class="accent-rose-600" />
                     <div>
-                      <div class="text-sm font-bold text-slate-800">Xuất theo từng Tiết</div>
-                      <div class="text-[11px] text-slate-500">Chọn 1 hoặc nhiều tiết riêng biệt</div>
+                      <div class="text-sm font-bold text-slate-800">Theo Phân phối chương trình (Từng tiết)</div>
+                      <div class="text-[11px] text-slate-500">Chọn 1 hoặc nhiều tiết PPCT riêng biệt</div>
                     </div>
                   </label>
                   <label class="flex items-center gap-2.5 p-2.5 rounded-xl border cursor-pointer hover:bg-slate-50 has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50">
                     <input type="radio" name="exportScope" value="week" class="accent-emerald-600" />
                     <div>
-                      <div class="text-sm font-bold text-slate-800">Xuất theo Tuần (gộp tiết)</div>
+                      <div class="text-sm font-bold text-slate-800">Theo Tuần (gộp tiết trong tuần)</div>
                       <div class="text-[11px] text-slate-500">Mỗi tuần 1 bản hoàn chỉnh kèm bảng PPCT</div>
+                    </div>
+                  </label>
+                  <label class="flex items-center gap-2.5 p-2.5 rounded-xl border cursor-pointer hover:bg-slate-50 has-[:checked]:border-amber-500 has-[:checked]:bg-amber-50">
+                    <input type="radio" name="exportScope" value="topic" class="accent-amber-600" />
+                    <div>
+                      <div class="text-sm font-bold text-slate-800">Theo Bài / Chủ đề (gộp tiết)</div>
+                      <div class="text-[11px] text-slate-500">Gom các tiết cùng 1 bài học hoặc chủ đề</div>
                     </div>
                   </label>
                   <label class="flex items-center gap-2.5 p-2.5 rounded-xl border cursor-pointer hover:bg-slate-50 has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-50">
@@ -1597,6 +1761,30 @@ IV. RÚT KINH NGHIỆM SAU BÀI DẠY
       return Array.from(map.entries());
     }
 
+    function getLessonTopicKey(p) {
+      let t = String(p.title || state.topicTitle || 'Chủ đề').trim();
+      // Remove trailing "(Tiết 1)", "(tiết 1 - 2)", "- Tiết 1", etc.
+      t = t.replace(/\s*\(\s*tiết\s*[\d\s,\-–]+\s*\)/gi, '')
+           .replace(/\s*[\-–:]\s*tiết\s*\d+.*$/gi, '')
+           .trim();
+      // If title has ":", group by the base lesson/topic before ":"
+      const colonIdx = t.indexOf(':');
+      if (colonIdx > 4 && colonIdx < 55) {
+        t = t.slice(0, colonIdx).trim();
+      }
+      return t || state.topicTitle || 'Chủ đề chung';
+    }
+
+    function groupPeriodsByTopic() {
+      const map = new Map();
+      state.periods.forEach((p) => {
+        const key = getLessonTopicKey(p);
+        if (!map.has(key)) map.set(key, []);
+        map.get(key).push(p);
+      });
+      return Array.from(map.entries());
+    }
+
     function renderStatsBar() {
       const weeks = groupPeriodsByWeek();
       const completeCount = state.periods.filter((p) => p.knowledge.trim() && p.skills.trim()).length;
@@ -1702,6 +1890,28 @@ IV. RÚT KINH NGHIỆM SAU BÀI DẠY
 
       if (state.editMode === 'period') {
         container.innerHTML = state.periods.map((p, idx) => renderPeriodCardHtml(p, idx, state.periods.length)).join('');
+      } else if (state.editMode === 'topic') {
+        const groups = groupPeriodsByTopic();
+        container.innerHTML = groups.map(([topic, items]) => `
+          <div class="rounded-2xl border-2 border-amber-200 bg-amber-50/40 p-4 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-amber-200">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span class="px-3.5 py-1.5 rounded-xl bg-amber-600 text-white text-sm font-extrabold shadow-sm">${escapeHtml(topic)}</span>
+                <span class="text-sm font-bold text-amber-950">${items.length} tiết (${items.map((x) => x.ppct).join(', ')})</span>
+              </div>
+              <button type="button" data-quick-export-topic="${escapeHtml(topic)}"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-amber-300 text-amber-800 text-xs font-bold hover:bg-amber-50">
+                <i data-lucide="file-down" class="w-3.5 h-3.5"></i> Xuất bài/chủ đề này
+              </button>
+            </div>
+            <div class="space-y-4">
+              ${items.map((p) => {
+                const realIdx = state.periods.findIndex((x) => x.id === p.id);
+                return renderPeriodCardHtml(p, realIdx, state.periods.length);
+              }).join('')}
+            </div>
+          </div>
+        `).join('');
       } else {
         const groups = groupPeriodsByWeek();
         container.innerHTML = groups.map(([week, items]) => `
@@ -1779,6 +1989,15 @@ IV. RÚT KINH NGHIỆM SAU BÀI DẠY
         });
       });
 
+      container.querySelectorAll('[data-quick-export-topic]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.exportScope = 'topic';
+          document.querySelector('input[name="exportScope"][value="topic"]').checked = true;
+          state.selectedExportIds = [btn.dataset.quickExportTopic];
+          switchStep(3);
+        });
+      });
+
       lucide.createIcons();
     }
 
@@ -1793,6 +2012,10 @@ IV. RÚT KINH NGHIỆM SAU BÀI DẠY
         const weeks = groupPeriodsByWeek().map(([w]) => w);
         const valid = state.selectedExportIds.filter((w) => weeks.includes(w));
         state.selectedExportIds = valid.length > 0 ? valid : (weeks[0] ? [weeks[0]] : []);
+      } else if (state.exportScope === 'topic') {
+        const topics = groupPeriodsByTopic().map(([t]) => t);
+        const valid = state.selectedExportIds.filter((t) => topics.includes(t));
+        state.selectedExportIds = valid.length > 0 ? valid : (topics[0] ? [topics[0]] : []);
       }
     }
 
@@ -1814,6 +2037,17 @@ IV. RÚT KINH NGHIỆM SAU BÀI DẠY
             <span class="font-bold text-rose-700">${escapeHtml(p.ppct)}</span>
             <span class="text-slate-400">•</span>
             <span class="truncate font-medium text-slate-700">${escapeHtml(p.title)}</span>
+          </label>`;
+        }).join('');
+      } else if (state.exportScope === 'topic') {
+        $('exportSelectionLabel').textContent = 'Chọn bài / chủ đề muốn xuất';
+        const groups = groupPeriodsByTopic();
+        list.innerHTML = groups.map(([topic, items]) => {
+          const checked = state.selectedExportIds.includes(topic);
+          return `<label class="flex items-center gap-2 p-2 rounded-lg bg-white border border-slate-200 cursor-pointer hover:bg-amber-50/60 text-xs">
+            <input type="checkbox" data-exp-id="${escapeHtml(topic)}" ${checked ? 'checked' : ''} class="accent-amber-600" />
+            <span class="font-bold text-amber-800 truncate">${escapeHtml(topic)}</span>
+            <span class="text-slate-500 shrink-0">(${items.length} tiết)</span>
           </label>`;
         }).join('');
       } else {
@@ -1851,6 +2085,20 @@ IV. RÚT KINH NGHIỆM SAU BÀI DẠY
         return state.periods
           .filter((p) => state.selectedExportIds.includes(p.id))
           .map((p) => ({ label: `${p.week} - ${p.ppct}`, week: p.week, periods: [p] }));
+      }
+      if (state.exportScope === 'topic') {
+        const groups = groupPeriodsByTopic();
+        return groups
+          .filter(([topic]) => state.selectedExportIds.includes(topic))
+          .map(([topic, items]) => {
+            const weeks = [...new Set(items.map((x) => x.week).filter(Boolean))];
+            return {
+              label: `${topic} (${items.length} tiết)`,
+              week: weeks.join(' – ') || 'Chuyên đề',
+              topicName: topic,
+              periods: items,
+            };
+          });
       }
       // week
       const groups = groupPeriodsByWeek();
@@ -1954,7 +2202,7 @@ IV. RÚT KINH NGHIỆM SAU BÀI DẠY
       const isWeek = docItem.periods.length > 1;
       const pFirst = docItem.periods[0];
       const titleMain = isWeek
-        ? `KẾ HOẠCH BÀI DẠY ${docItem.week.toUpperCase()} — ${state.topicTitle}`
+        ? (docItem.topicName ? `KẾ HOẠCH BÀI DẠY: ${docItem.topicName}` : `KẾ HOẠCH BÀI DẠY ${docItem.week.toUpperCase()} — ${state.topicTitle}`)
         : pFirst.title;
 
       const headerHtml = incHeader ? `
@@ -2241,6 +2489,14 @@ IV. RÚT KINH NGHIỆM SAU BÀI DẠY
         return `Tiết ${n1}-${n2}_${topicName}.${ext}`;
       }
 
+      if (state.exportScope === 'topic') {
+        if (docs.length === 1) {
+          const name = sanitizeFilenamePart(docs[0].topicName || topicName, 70);
+          return `${name}.${ext}`;
+        }
+        return `Tong hop_${docs.length}_bai_chu_de.${ext}`;
+      }
+
       if (state.exportScope === 'week') {
         if (docs.length === 1) {
           const wRaw = (docs[0].week || 'Tuần 01').trim();
@@ -2325,7 +2581,7 @@ IV. RÚT KINH NGHIỆM SAU BÀI DẠY
         const isWeek = docItem.periods.length > 1;
         const pFirst = docItem.periods[0];
         const titleMain = isWeek
-          ? `KẾ HOẠCH BÀI DẠY ${docItem.week.toUpperCase()} — ${state.topicTitle}`
+          ? (docItem.topicName ? `KẾ HOẠCH BÀI DẠY: ${docItem.topicName}` : `KẾ HOẠCH BÀI DẠY ${docItem.week.toUpperCase()} — ${state.topicTitle}`)
           : pFirst.title;
 
         if (incHeader) {
@@ -2790,6 +3046,8 @@ IV. RÚT KINH NGHIỆM SAU BÀI DẠY
       $('btnSelectAllExport').addEventListener('click', () => {
         if (state.exportScope === 'period') {
           state.selectedExportIds = state.periods.map((p) => p.id);
+        } else if (state.exportScope === 'topic') {
+          state.selectedExportIds = groupPeriodsByTopic().map(([t]) => t);
         } else {
           state.selectedExportIds = groupPeriodsByWeek().map(([w]) => w);
         }
@@ -3069,6 +3327,374 @@ Chỉ trả về JSON hợp lệ với đúng cấu trúc sau (không kèm markd
         }
       }
 
+      async function handleComposeNewLessonWithAi() {
+        const topic = $('aiComposeTopic').value.trim();
+        if (!topic) {
+          showToast('Vui lòng nhập tên bài học / chuyên đề cần soạn.', 'warn');
+          $('aiComposeTopic').focus();
+          return;
+        }
+        if (!aiCfg.apiKey) {
+          openAiModal();
+          showToast('Vui lòng dán Gemini API Key của bạn để AI tự soạn giáo án.', 'warn');
+          return;
+        }
+
+        const book = $('aiComposeBook').value;
+        const numPeriods = Number($('aiComposePeriods').value) || 2;
+        const startWeek = Math.max(1, Number($('aiComposeStartWeek').value) || 1);
+        const startPpct = Math.max(1, Number($('aiComposeStartPpct').value) || 1);
+        const grade = $('metaGrade').value.trim() || 'Ngữ văn';
+        const extraNotes = $('aiComposeNotes').value.trim();
+        const savedRules = (aiCfg.teacherRules || '').trim();
+
+        const btn = $('btnAiComposeNew');
+        btn.disabled = true;
+        $('btnAiComposeNewText').textContent = 'AI đang soạn...';
+        try {
+          const prompt = `Bạn là giáo viên giỏi môn Ngữ văn tại Việt Nam, am hiểu sâu Chương trình GDPT 2018 và Công văn 5512 (Phụ lục IV).
+Hãy SOẠN MỚI HOÀN CHỈNH giáo án (kế hoạch bài dạy) sau:
+- Môn / Khối lớp: ${grade}
+- Bộ sách giáo khoa: ${book}
+- Tên bài học / Chuyên đề: ${topic}
+- Tổng số tiết: ${numPeriods} tiết (bắt đầu từ Tuần ${startWeek}, Tiết PPCT ${startPpct})
+- Phân bổ hợp lý: mỗi tuần khoảng 2–3 tiết (hoặc theo mạch bài học).
+- Yêu cầu ngữ văn: câu hỏi gợi mở sâu sắc, sản phẩm dự kiến rõ ràng, bám sát đặc trưng thể loại.
+${savedRules ? `\nYÊU CẦU RIÊNG BẮT BUỘC CỦA GIÁO VIÊN:\n${savedRules}` : ''}
+${extraNotes ? `\nGHI CHÚ BỔ SUNG CHO BÀI NÀY:\n${extraNotes}` : ''}
+
+Chỉ trả về JSON hợp lệ theo đúng cấu trúc (không kèm markdown):
+{
+  "topicTitle": "${topic}",
+  "sharedKnowledge": "...",
+  "sharedSkills": "...",
+  "sharedQualities": "...",
+  "sharedEquipment": "...",
+  "periods": [
+    {
+      "week": "Tuần ${startWeek}",
+      "ppct": "Tiết ${startPpct}",
+      "title": "Tên bài cụ thể của tiết",
+      "duration": "45 phút (1 tiết)",
+      "knowledge": "- Kiến thức trọng tâm của tiết...",
+      "skills": "- Kỹ năng / Năng lực đạt được...",
+      "qualities": "- Phẩm chất hình thành...",
+      "equipment": "- Thiết bị, học liệu...",
+      "content": "Hoạt động 1: Mở đầu (7 phút)\na. Mục tiêu\n...\nb. Nội dung\n...\nc. Sản phẩm\n...\nd. Tổ chức thực hiện\nBước 1. ...\nBước 2. ...\nBước 3 – 4. ...\n\nHoạt động 2: Hình thành kiến thức mới (23 phút)\na. Mục tiêu\n...\nb. Nội dung\n...\nc. Sản phẩm\n...\nd. Tổ chức thực hiện\n...\n\nHoạt động 3: Luyện tập (10 phút)\na. Mục tiêu\n...\nb. Nội dung\n...\nc. Sản phẩm\n...\nd. Tổ chức thực hiện\n...\n\nHoạt động 4: Vận dụng (5 phút)\na. Mục tiêu\n...\nb. Nội dung\n...\nc. Sản phẩm\n...\nd. Tổ chức thực hiện\n..."
+    }
+  ]
+}
+Yêu cầu: Phải tạo đủ ĐÚNG ${numPeriods} phần tử trong mảng "periods", nội dung chi tiết, sát thực tế giảng dạy trên lớp, đủ mục tiêu Kiến thức – Kỹ năng – Phẩm chất.`;
+
+          const { text, model } = await callGeminiWithAutoFallback(aiCfg.apiKey, prompt, true);
+          const cleanJson = text.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim();
+          const parsed = JSON.parse(cleanJson);
+          if (!Array.isArray(parsed.periods) || parsed.periods.length === 0) {
+            throw new Error('AI chưa trả về đúng danh sách tiết học.');
+          }
+
+          state.topicTitle = parsed.topicTitle || topic;
+          state.sharedKnowledge = parsed.sharedKnowledge || parsed.periods[0].knowledge || '';
+          state.sharedSkills = parsed.sharedSkills || parsed.periods[0].skills || '';
+          state.sharedQualities = parsed.sharedQualities || parsed.periods[0].qualities || '';
+          state.sharedEquipment = parsed.sharedEquipment || parsed.periods[0].equipment || '';
+
+          state.periods = parsed.periods.map((p, idx) => ({
+            id: uid('sec'),
+            week: p.week || `Tuần ${startWeek + Math.floor(idx / 2)}`,
+            ppct: p.ppct || `Tiết ${startPpct + idx}`,
+            title: p.title || `${state.topicTitle} (Tiết ${idx + 1})`,
+            duration: p.duration || '45 phút (1 tiết)',
+            knowledge: p.knowledge || state.sharedKnowledge,
+            skills: p.skills || state.sharedSkills,
+            qualities: p.qualities || state.sharedQualities,
+            equipment: p.equipment || state.sharedEquipment,
+            content: p.content || '',
+            reflection: state.sharedReflection || '- Mức độ đạt mục tiêu của HS: ...\n- Điều chỉnh cho tiết sau: ...',
+          }));
+
+          state.ppctRows = state.periods.map((p) => ({
+            id: uid('p'),
+            week: p.week,
+            ppct: p.ppct,
+            title: p.title,
+            focus: (p.knowledge || '').split('\n')[0].replace(/^[-•]\s*/, '').slice(0, 90),
+          }));
+          renderPpctTable();
+          $('statusLessonFile').textContent = `AI soạn: ${topic.slice(0, 18)}`;
+          $('badgePeriodCount').textContent = state.periods.length;
+
+          switchStep(2);
+          showToast(`AI (${model}) đã soạn xong ${state.periods.length} tiết chuẩn Phụ lục IV!`);
+        } catch (err) {
+          showToast(`Lỗi tự soạn AI: ${err.message}`, 'error');
+        } finally {
+          btn.disabled = false;
+          $('btnAiComposeNewText').textContent = 'Tự soạn giáo án bằng AI';
+        }
+      }
+
+      // =============================================
+      // MULTI-FILE READER & AI ANALYZER -> NEW FILE
+      // =============================================
+      let refFilesData = []; // { id, name, text, chars }
+      let refGeneratedText = '';
+
+      if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+
+      async function extractTextFromAnyFile(file) {
+        const ext = file.name.split('.').pop().toLowerCase();
+        if (ext === 'pdf') {
+          if (!window.pdfjsLib) throw new Error('Thư viện đọc PDF chưa tải xong.');
+          const ab = await file.arrayBuffer();
+          const pdf = await window.pdfjsLib.getDocument({ data: ab }).promise;
+          const pages = [];
+          const maxPages = Math.min(pdf.numPages, 40);
+          for (let i = 1; i <= maxPages; i++) {
+            const page = await pdf.getPage(i);
+            const content = await page.getTextContent();
+            const line = content.items.map((it) => it.str).join(' ');
+            pages.push(`[Trang ${i}]\n${line}`);
+          }
+          return pages.join('\n\n');
+        }
+        if (ext === 'docx') {
+          if (typeof mammoth === 'undefined') throw new Error('Thư viện đọc .docx chưa tải xong.');
+          const ab = await file.arrayBuffer();
+          const res = await mammoth.extractRawText({ arrayBuffer: ab });
+          return res.value || '';
+        }
+        if (ext === 'xlsx' || ext === 'xls' || ext === 'csv') {
+          if (typeof XLSX === 'undefined') throw new Error('Thư viện đọc Excel chưa tải xong.');
+          const ab = await file.arrayBuffer();
+          const wb = XLSX.read(ab, { type: 'array' });
+          return wb.SheetNames.map((name) => {
+            const csv = XLSX.utils.sheet_to_csv(wb.Sheets[name]);
+            return `[Sheet: ${name}]\n${csv}`;
+          }).join('\n\n');
+        }
+        const txt = await file.text();
+        if (ext === 'html' || ext === 'htm') {
+          const doc = new DOMParser().parseFromString(txt, 'text/html');
+          return doc.body.innerText || doc.body.textContent || '';
+        }
+        return txt;
+      }
+
+      function renderRefFilesList() {
+        const badge = $('refFileCountBadge');
+        const list = $('refFilesList');
+        badge.textContent = `${refFilesData.length} tệp`;
+        if (refFilesData.length === 0) {
+          list.classList.add('hidden');
+          list.innerHTML = '';
+          return;
+        }
+        list.classList.remove('hidden');
+        list.innerHTML = refFilesData.map((f) => `
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-sky-200 text-xs shadow-sm">
+            <i data-lucide="file-text" class="w-3.5 h-3.5 text-sky-600"></i>
+            <span class="font-bold text-slate-800 max-w-[180px] truncate" title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</span>
+            <span class="text-slate-400">${f.chars.toLocaleString('vi-VN')} ký tự</span>
+            <button type="button" data-del-ref="${f.id}" class="text-slate-400 hover:text-rose-600 font-bold ml-1" title="Bỏ tệp">×</button>
+          </div>
+        `).join('');
+        list.querySelectorAll('[data-del-ref]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            refFilesData = refFilesData.filter((x) => x.id !== btn.dataset.delRef);
+            renderRefFilesList();
+          });
+        });
+        lucide.createIcons();
+      }
+
+      async function handleAddRefFiles(fileList) {
+        const arr = Array.from(fileList || []);
+        if (arr.length === 0) return;
+        let added = 0;
+        for (const f of arr) {
+          try {
+            const text = (await extractTextFromAnyFile(f)).trim();
+            if (!text) {
+              showToast(`Tệp "${f.name}" không có văn bản đọc được.`, 'warn');
+              continue;
+            }
+            refFilesData.push({ id: uid('rf'), name: f.name, text, chars: text.length });
+            added++;
+          } catch (err) {
+            showToast(`Không đọc được "${f.name}": ${err.message}`, 'error');
+          }
+        }
+        renderRefFilesList();
+        if (added > 0) showToast(`Đã đọc & nạp ${added} tệp tham khảo để AI phân tích!`);
+      }
+
+      async function handleRunRefAnalyze() {
+        if (refFilesData.length === 0) {
+          showToast('Vui lòng chèn ít nhất 1 tệp để AI đọc và phân tích.', 'warn');
+          return;
+        }
+        const req = $('refAnalyzePrompt').value.trim();
+        if (!req) {
+          showToast('Vui lòng nhập yêu cầu tạo tệp mới (hoặc bấm 1 gợi ý nhanh).', 'warn');
+          $('refAnalyzePrompt').focus();
+          return;
+        }
+        if (!aiCfg.apiKey) {
+          openAiModal();
+          showToast('Hãy dán Gemini API Key của bạn để AI phân tích tệp và tạo tệp mới.', 'warn');
+          return;
+        }
+
+        const btn = $('btnRunRefAnalyze');
+        btn.disabled = true;
+        $('btnRunRefAnalyzeText').textContent = 'AI đang phân tích...';
+        try {
+          const combined = refFilesData
+            .map((f, i) => `=== TỆP ${i + 1}: ${f.name} ===\n${f.text}`)
+            .join('\n\n')
+            .slice(0, 36000);
+          const savedRules = (aiCfg.teacherRules || '').trim();
+          const prompt = `Bạn là trợ lý chuyên môn giáo dục Việt Nam (môn Ngữ văn, Chương trình GDPT 2018 - Kết nối tri thức với cuộc sống).
+Nhiệm vụ: ĐỌC KỸ, PHÂN TÍCH các tệp tài liệu do giáo viên đính kèm bên dưới và TẠO RA MỘT TỆP MỚI HOÀN CHỈNH theo yêu cầu.
+${savedRules ? `\nYÊU CẦU RIÊNG CỦA GIÁO VIÊN:\n${savedRules}\n` : ''}
+YÊU CẦU CỤ THỂ CHO TỆP MỚI:
+"${req}"
+
+NỘI DUNG CÁC TỆP ĐÍNH KÈM:
+${combined}
+
+Yêu cầu trình bày:
+- Viết bằng tiếng Việt chuẩn sư phạm, mạch lạc, rõ các mục lớn (I., II., III., ...), tiêu đề rõ ràng.
+- Không kèm lời chào hay giải thích thừa ngoài nội dung tệp mới.`;
+
+          const { text, model } = await callGeminiWithAutoFallback(aiCfg.apiKey, prompt, false);
+          refGeneratedText = text.trim();
+          $('refResultTitle').textContent = `Đã tạo tệp mới bằng ${model} (${refGeneratedText.length.toLocaleString('vi-VN')} ký tự)`;
+          $('refResultPreview').textContent = refGeneratedText;
+          $('refResultBox').classList.remove('hidden');
+          if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+            window.MathJax.typesetPromise([$('refResultPreview')]).catch(() => {});
+          }
+          showToast(`AI (${model}) đã phân tích ${refFilesData.length} tệp và tạo xong tệp mới!`);
+        } catch (err) {
+          showToast(`Lỗi phân tích tệp: ${err.message}`, 'error');
+        } finally {
+          btn.disabled = false;
+          $('btnRunRefAnalyzeText').textContent = 'Phân tích & Tạo tệp mới';
+        }
+      }
+
+      async function exportRefResultDocx() {
+        if (!refGeneratedText) return;
+        if (typeof window.docx === 'undefined') {
+          showToast('Thư viện xuất .docx chưa tải xong, hãy thử tải HTML.', 'error');
+          return;
+        }
+        const { Document, Packer, Paragraph, TextRun, ShadingType, BorderStyle, AlignmentType } = window.docx;
+        const preset = getActivePreset();
+        const font = 'Times New Roman';
+        const pt = 26; // 13pt
+        const baseName = sanitizeFilenamePart($('refOutputFilename').value || 'Tai_lieu_moi', 65) || 'Tai_lieu_moi';
+
+        const children = [];
+        children.push(new Paragraph({
+          alignment: AlignmentType.CENTER,
+          spacing: { after: 180 },
+          shading: { type: ShadingType.CLEAR, fill: preset.softHex },
+          children: [new TextRun({ text: baseName.replace(/_/g, ' ').toUpperCase(), bold: true, size: 30, color: preset.primaryHex, font })],
+        }));
+
+        refGeneratedText.split(/\r?\n/).forEach((line) => {
+          const t = line.trim();
+          if (!t) { children.push(new Paragraph({ spacing: { after: 60 } })); return; }
+          const isBigHeading = /^(I|II|III|IV|V|VI)\s*[.)]|^#\s+|^##\s+/i.test(t);
+          if (isBigHeading) {
+            children.push(new Paragraph({
+              spacing: { before: 160, after: 60 },
+              shading: { type: ShadingType.CLEAR, fill: preset.softHex },
+              border: { left: { style: BorderStyle.SINGLE, size: 20, color: preset.primaryHex, space: 6 } },
+              children: [new TextRun({ text: t.replace(/^#+\s*/, ''), bold: true, size: pt + 2, color: preset.primaryHex, font })],
+            }));
+          } else {
+            children.push(new Paragraph({
+              spacing: { after: 40 },
+              alignment: AlignmentType.JUSTIFIED,
+              children: [new TextRun({ text: t.replace(/\*\*/g, ''), size: pt, font })],
+            }));
+          }
+        });
+
+        const doc = new Document({
+          sections: [{
+            properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1020, bottom: 1020, left: 1440, right: 900 } } },
+            children,
+          }],
+        });
+        const blob = await Packer.toBlob(doc);
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${baseName}.docx`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showToast(`Đã tải "${baseName}.docx" thành công!`);
+      }
+
+      function exportRefResultHtml() {
+        if (!refGeneratedText) return;
+        const preset = getActivePreset();
+        const baseName = sanitizeFilenamePart($('refOutputFilename').value || 'Tai_lieu_moi', 65) || 'Tai_lieu_moi';
+        const bodyHtml = refGeneratedText.split(/\r?\n/).map((line) => {
+          const t = line.trim();
+          if (!t) return '<br/>';
+          if (/^(I|II|III|IV|V|VI)\s*[.)]|^#+\s+/i.test(t)) {
+            return `<h2 style="background:${preset.soft};border-left:5px solid ${preset.primary};color:${preset.primary};padding:6px 12px;margin:16px 0 8px;">${escapeHtml(t.replace(/^#+\s*/, ''))}</h2>`;
+          }
+          return `<p style="margin:4px 0;text-align:justify;">${escapeHtml(t.replace(/\*\*/g, ''))}</p>`;
+        }).join('\n');
+        const mj = false ? '<script>window.MathJax={tex:{inlineMath:[["$","$"]],displayMath:[["$$","$$"]]}};<\/script><script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"><\/script>' : '';
+        const html = `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>${escapeHtml(baseName)}</title>${mj}<style>body{font-family:'Times New Roman',serif;font-size:13pt;line-height:1.55;max-width:210mm;margin:20px auto;padding:24px;color:#111827}</style></head><body><h1 style="text-align:center;color:${preset.primary};text-transform:uppercase">${escapeHtml(baseName.replace(/_/g, ' '))}</h1>${bodyHtml}</body></html>`;
+        const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${baseName}.html`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showToast(`Đã tải "${baseName}.html" thành công!`);
+      }
+
+      // Wire Multi-File Analyzer Dropzone & Buttons
+      const refZone = $('refFilesDropzone');
+      const refInput = $('refFilesInput');
+      refZone.addEventListener('click', () => refInput.click());
+      refInput.addEventListener('change', (e) => {
+        if (e.target.files?.length) handleAddRefFiles(e.target.files);
+        refInput.value = '';
+      });
+      refZone.addEventListener('dragover', (e) => { e.preventDefault(); refZone.classList.add('dropzone-active'); });
+      refZone.addEventListener('dragleave', () => refZone.classList.remove('dropzone-active'));
+      refZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        refZone.classList.remove('dropzone-active');
+        if (e.dataTransfer.files?.length) handleAddRefFiles(e.dataTransfer.files);
+      });
+      document.querySelectorAll('[data-ref-quick]').forEach((btn) => {
+        btn.addEventListener('click', () => { $('refAnalyzePrompt').value = btn.dataset.refQuick; });
+      });
+      $('btnRunRefAnalyze').addEventListener('click', handleRunRefAnalyze);
+      $('btnRefExportDocx').addEventListener('click', exportRefResultDocx);
+      $('btnRefExportHtml').addEventListener('click', exportRefResultHtml);
+      $('btnRefPushToEditor').addEventListener('click', () => {
+        if (!refGeneratedText) return;
+        $('rawLessonText').value = refGeneratedText;
+        $('statusLessonFile').textContent = 'Từ phân tích AI';
+        runAnalyzeAndSplit(true);
+      });
+
       // Wire AI UI
       const openAiModal = () => {
         $('aiApiKeyInput').value = aiCfg.apiKey || '';
@@ -3103,6 +3729,7 @@ Chỉ trả về JSON hợp lệ với đúng cấu trúc sau (không kèm markd
         showToast(aiCfg.apiKey ? 'Đã lưu cấu hình Gemini API!' : 'Đã tắt kết nối AI (chế độ miễn phí vẫn hoạt động).');
       });
       $('btnRunAiPrompt').addEventListener('click', handleRunAiPrompt);
+      $('btnAiComposeNew').addEventListener('click', handleComposeNewLessonWithAi);
       $('btnAnalyzeWithAi').addEventListener('click', () => {
         if (!$('rawLessonText').value.trim()) {
           showToast('Vui lòng nạp giáo án gốc trước khi chạy AI.', 'warn');
