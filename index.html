@@ -399,123 +399,156 @@
 
         <!-- Card 2: Phân phối chương trình (PPCT) -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-          <div class="bg-gradient-to-r from-emerald-700 to-teal-600 text-white px-5 py-3.5 flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-              <i data-lucide="calendar-range" class="w-5 h-5 text-amber-200"></i>
-              <div>
-                <h2 class="font-bold text-sm sm:text-base">2. Phân phối chương trình (PPCT)</h2>
-                <p class="text-[11px] text-emerald-100">Tích hợp sẵn Ngữ văn 10, 11 &amp; 12 (Phụ lục III • 2026–2027) — chọn dùng ngay</p>
+          <div class="bg-gradient-to-r from-emerald-700 to-teal-600 text-white px-5 py-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <i data-lucide="calendar-check-2" class="w-5 h-5 text-amber-200 shrink-0"></i>
+              <div class="min-w-0">
+                <h2 class="font-bold text-sm sm:text-base truncate">2. PPCT cố định — Ngữ văn 10, 11, 12 (2026–2027)</h2>
+                <p class="text-[11px] text-emerald-100 truncate">THPT Quang Trung • Kèm Năng lực số (NLS) &amp; An toàn mạng (ATM)</p>
               </div>
             </div>
-            <span id="statusPpctCount" class="text-[11px] px-2.5 py-1 rounded-full bg-white/20 font-semibold">0 tiết</span>
+            <span id="statusPpctCount" class="text-[11px] px-3 py-1 rounded-full bg-white/20 font-semibold whitespace-nowrap shrink-0">0 tiết</span>
           </div>
 
-          <div class="p-5 space-y-3.5 flex-1 flex flex-col">
-            <!-- Built-in PPCT Selector (No upload needed) -->
-            <div class="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50/60 p-3.5 space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-1.5 text-xs font-extrabold text-emerald-900">
-                  <i data-lucide="database" class="w-4 h-4 text-emerald-700"></i>
-                  <span>PPCT có sẵn (không cần nạp file)</span>
-                </div>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-700 text-white">THPT Quang Trung</span>
+          <div class="p-4 space-y-3 flex-1 flex flex-col">
+            <!-- Row 1: Grade pills | Học kỳ | Phân môn (CK / CĐ / Tất cả) -->
+            <div class="flex flex-wrap items-center gap-2">
+              <div id="ppctGradeTabs" class="inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200">
+                <button type="button" data-grade-tab="10" class="ppct-grade-tab px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-700 hover:text-slate-900">Khối 10</button>
+                <button type="button" data-grade-tab="11" class="ppct-grade-tab px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-700 hover:text-slate-900">Khối 11</button>
+                <button type="button" data-grade-tab="12" class="ppct-grade-tab px-3 py-1.5 rounded-lg text-xs font-bold transition bg-emerald-700 text-white shadow-sm">Khối 12</button>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <div>
-                  <label class="block text-[10px] font-bold text-emerald-900 uppercase mb-1">Khối &amp; phân môn</label>
-                  <select id="builtinPpctSet" class="w-full px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-emerald-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                    <option value="van10_main">Ngữ văn 10 — Chính khóa (105 tiết + Tự học)</option>
-                    <option value="van10_cd">Ngữ văn 10 — Chuyên đề học tập (35 tiết)</option>
-                    <option value="van11_main">Ngữ văn 11 — Chính khóa (105 tiết + Tự học)</option>
-                    <option value="van11_cd">Ngữ văn 11 — Chuyên đề học tập (35 tiết)</option>
-                    <option value="van12_main">Ngữ văn 12 — Chính khóa (105 tiết + Tự học)</option>
-                    <option value="van12_cd">Ngữ văn 12 — Chuyên đề học tập (35 tiết)</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-[10px] font-bold text-emerald-900 uppercase mb-1">Lọc theo Bài / Chủ đề</label>
-                  <select id="builtinPpctLesson" class="w-full px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-emerald-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                    <option value="__ALL__">Toàn bộ cả năm</option>
-                  </select>
-                </div>
+
+              <select id="ppctTermFilter" class="px-3 py-2 text-xs font-bold rounded-xl border border-slate-300 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="all" selected>Cả năm</option>
+                <option value="hk1">Học kỳ I</option>
+                <option value="hk2">Học kỳ II</option>
+              </select>
+
+              <select id="ppctTrackFilter" class="flex-1 min-w-[140px] px-3 py-2 text-xs font-bold rounded-xl border-2 border-emerald-500 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="main" selected>Chính khóa (105t)</option>
+                <option value="cd">Chuyên đề (35t)</option>
+                <option value="all">Tất cả (CK + CĐ)</option>
+              </select>
+
+              <!-- Hidden compatibility select synced with tabs & track -->
+              <select id="builtinPpctSet" class="hidden" aria-hidden="true">
+                <option value="van10_main">Ngữ văn 10 — Chính khóa</option>
+                <option value="van10_cd">Ngữ văn 10 — Chuyên đề</option>
+                <option value="van11_main">Ngữ văn 11 — Chính khóa</option>
+                <option value="van11_cd">Ngữ văn 11 — Chuyên đề</option>
+                <option value="van12_main" selected>Ngữ văn 12 — Chính khóa</option>
+                <option value="van12_cd">Ngữ văn 12 — Chuyên đề</option>
+              </select>
+            </div>
+
+            <!-- Row 2: Search | Lọc theo Bài | Tự học -->
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative flex-1 min-w-[180px]">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input id="ppctSearchInput" type="text"
+                  placeholder="Tìm tên bài, tuần, tiết, NLS, ATM, AI..."
+                  class="w-full pl-8 pr-3 py-1.5 text-xs rounded-full border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               </div>
-              <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-                <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-950 cursor-pointer select-none">
-                  <input id="builtinIncludeSelfStudy" type="checkbox" checked class="w-3.5 h-3.5 rounded text-emerald-700 focus:ring-emerald-500" />
-                  Gồm các tiết Tự học
+              <select id="builtinPpctLesson" class="max-w-[200px] px-2.5 py-1.5 text-xs font-semibold rounded-xl border border-slate-300 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="__ALL__">Toàn bộ bài</option>
+              </select>
+              <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer select-none px-2 py-1 rounded-lg bg-slate-50 border border-slate-200">
+                <input id="builtinIncludeSelfStudy" type="checkbox" checked class="w-3.5 h-3.5 accent-emerald-700" />
+                Tự học
+              </label>
+              <button id="btnApplyBuiltinPpct" type="button"
+                class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold shadow-sm transition whitespace-nowrap">
+                Áp dụng PPCT
+              </button>
+            </div>
+
+            <!-- Clean Table matching screenshot -->
+            <div class="custom-scroll overflow-auto border border-slate-200 rounded-xl flex-1 max-h-[340px] bg-white">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead class="bg-slate-50 text-slate-700 sticky top-0 z-10 border-b border-slate-200">
+                  <tr>
+                    <th class="px-2.5 py-2.5 w-9 text-center">
+                      <input id="ppctCheckAll" type="checkbox" checked class="w-3.5 h-3.5 accent-emerald-700 cursor-pointer" title="Chọn/bỏ chọn tất cả" />
+                    </th>
+                    <th class="px-2 py-2.5 font-bold w-20">Tuần</th>
+                    <th class="px-2 py-2.5 font-bold w-24">Tiết PPCT</th>
+                    <th class="px-2.5 py-2.5 font-bold">Tên bài dạy / YCCĐ &amp; Tích hợp</th>
+                  </tr>
+                </thead>
+                <tbody id="ppctTableBody" class="divide-y divide-slate-100 bg-white">
+                  <tr>
+                    <td colspan="4" class="px-3 py-8 text-center text-slate-400">
+                      Đang tải PPCT Ngữ văn 10, 11, 12...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Soạn bằng AI từ các tiết PPCT đã chọn (bám sát Phụ lục IV + NLS & ATM) -->
+            <div id="ppctAiComposeBar" class="rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-50 via-white to-purple-50/70 p-3.5 space-y-2.5 shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 text-xs font-extrabold text-indigo-900">
+                  <i data-lucide="sparkles" class="w-4 h-4 text-purple-600"></i>
+                  <span>Soạn bằng AI theo từng tiết PPCT đã chọn</span>
+                </div>
+                <span id="ppctAiSelectedCount" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200">0 tiết đang chọn</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-semibold text-slate-700">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                  <input id="ppctAiUseOriginal" type="checkbox" checked class="w-3.5 h-3.5 accent-indigo-600" />
+                  <span>Bám sát giáo án gốc (Phụ lục IV)</span>
                 </label>
-                <button id="btnApplyBuiltinPpct" type="button"
-                  class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition">
-                  <i data-lucide="check" class="w-3.5 h-3.5"></i> Áp dụng PPCT
+                <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                  <input id="ppctAiIntegrateDs" type="checkbox" checked class="w-3.5 h-3.5 accent-cyan-700" />
+                  <span>Tích hợp NLS &amp; An toàn mạng (nếu cần)</span>
+                </label>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="ppctAiExtraNote" type="text"
+                  placeholder="Ghi chú thêm cho AI (VD: nhấn mạnh câu hỏi phản biện, thảo luận nhóm 4 HS...)"
+                  class="flex-1 min-w-[180px] px-3 py-1.5 text-xs rounded-xl border border-indigo-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <button id="btnPpctAiCompose" type="button"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-xs font-bold shadow transition whitespace-nowrap">
+                  <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+                  <span id="btnPpctAiComposeText">Soạn bằng AI (theo tiết)</span>
                 </button>
               </div>
             </div>
 
-            <div id="ppctDropzone"
-              class="border-2 border-dashed border-emerald-200 rounded-2xl p-4 text-center bg-emerald-50/40 hover:bg-emerald-50 transition cursor-pointer">
-              <input id="ppctFileInput" type="file" accept=".xlsx,.xls,.csv,.docx,.txt" class="hidden" />
-              <div class="flex flex-col items-center gap-1.5">
-                <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">
-                  <i data-lucide="table-properties" class="w-5 h-5"></i>
-                </div>
-                <p class="text-sm font-semibold text-slate-800">
-                  Kéo thả file PPCT (.xlsx / .csv / .docx) hoặc <span class="text-emerald-700 underline">chọn file</span>
-                </p>
-                <p class="text-xs text-slate-500">Cột gợi ý: Tuần | Tiết PPCT | Tên bài / Nội dung trọng tâm</p>
-              </div>
-            </div>
-
-            <!-- Quick Paste PPCT Accordion -->
-            <details class="bg-slate-50 rounded-xl border border-slate-200 p-3">
-              <summary class="text-xs font-bold text-slate-700 cursor-pointer flex items-center justify-between">
-                <span>Dán nhanh bảng PPCT từ Excel / Word</span>
+            <!-- Compact collapsible tools for custom Excel/Word PPCT or adding rows -->
+            <details class="bg-slate-50 rounded-xl border border-slate-200 px-3 py-2">
+              <summary class="text-[11px] font-bold text-slate-600 cursor-pointer flex items-center justify-between select-none">
+                <span>Tải file PPCT khác (.xlsx / .csv / .docx), dán nhanh hoặc thêm dòng</span>
                 <span class="text-emerald-700 font-semibold">Mở rộng</span>
               </summary>
-              <div class="mt-2.5 space-y-2">
-                <textarea id="rawPpctPaste" rows="3"
-                  placeholder="VD (mỗi dòng 1 tiết, cách nhau bằng Tab hoặc dấu |):&#10;Tuần 23 | Tiết 67 | Vợ nhặt (Tiết 1): Đọc hiểu văn bản, tìm hiểu chung | Kiến thức tác giả, hoàn cảnh&#10;Tuần 23 | Tiết 68 | Vợ nhặt (Tiết 2): Nhân vật Tràng và tình huống truyện"
-                  class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+              <div class="mt-3 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <button id="btnAddPpctRow" type="button"
+                    class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-800 bg-emerald-50 px-2.5 py-1.5 rounded-lg border border-emerald-200">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i> Thêm dòng tiết
+                  </button>
+                </div>
+                <div id="ppctDropzone"
+                  class="border-2 border-dashed border-emerald-200 rounded-xl p-3 text-center bg-white hover:bg-emerald-50/40 transition cursor-pointer">
+                  <input id="ppctFileInput" type="file" accept=".xlsx,.xls,.csv,.docx,.txt" class="hidden" />
+                  <p class="text-xs font-semibold text-slate-700">
+                    Kéo thả file PPCT (.xlsx / .csv / .docx) hoặc <span class="text-emerald-700 underline">chọn file</span>
+                  </p>
+                </div>
+                <textarea id="rawPpctPaste" rows="2"
+                  placeholder="Dán nhanh từ Excel/Word: Tuần 23 | Tiết 67 | Tên bài | Trọng tâm"
+                  class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
                 <button id="btnParsePpctPaste" type="button"
                   class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition">
                   Nhận diện vào bảng PPCT
                 </button>
               </div>
             </details>
-
-            <!-- Interactive PPCT Table -->
-            <div class="flex-1 flex flex-col min-h-[210px]">
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-bold text-slate-700 uppercase tracking-wide">Bảng PPCT áp dụng</span>
-                <button id="btnAddPpctRow" type="button"
-                  class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
-                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> Thêm dòng tiết
-                </button>
-              </div>
-              <div class="custom-scroll overflow-auto border border-slate-200 rounded-xl flex-1 max-h-[260px]">
-                <table class="w-full text-xs text-left border-collapse">
-                  <thead class="bg-slate-100 text-slate-700 sticky top-0 z-10">
-                    <tr>
-                      <th class="px-2.5 py-2 border-b font-bold w-24">Tuần</th>
-                      <th class="px-2.5 py-2 border-b font-bold w-24">Tiết PPCT</th>
-                      <th class="px-2.5 py-2 border-b font-bold">Nội dung / Tên tiết</th>
-                      <th class="px-2.5 py-2 border-b font-bold w-40">Trọng tâm KT–KN</th>
-                      <th class="px-2 py-2 border-b w-10"></th>
-                    </tr>
-                  </thead>
-                  <tbody id="ppctTableBody" class="divide-y divide-slate-100 bg-white">
-                    <tr>
-                      <td colspan="5" class="px-3 py-8 text-center text-slate-400">
-                        Chưa có dòng PPCT. Bấm <strong>"Nạp dữ liệu mẫu"</strong>, tải file Excel/CSV hoặc bấm <strong>"Thêm dòng tiết"</strong>.
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
           </div>
         </div>
       </div>
-
       <!-- Multi-File Reader & AI Analyzer → Generate New File -->
       <div class="bg-gradient-to-r from-sky-50 via-white to-emerald-50 rounded-2xl border border-sky-200 shadow-sm overflow-hidden">
         <div class="px-5 py-3 bg-gradient-to-r from-sky-700 to-teal-700 text-white flex flex-wrap items-center justify-between gap-2">
@@ -1422,35 +1455,75 @@ IV. RÚT KINH NGHIỆM SAU BÀI DẠY
     // =============================================
     // PPCT TABLE MANAGEMENT
     // =============================================
+    function extractWeekNumber(weekStr) {
+      const m = String(weekStr || '').match(/(\d+)/);
+      return m ? Number(m[1]) : 0;
+    }
+
     function renderPpctTable() {
       const tbody = $('ppctTableBody');
-      $('statusPpctCount').textContent = `${state.ppctRows.length} tiết`;
-      if (state.ppctRows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="px-3 py-8 text-center text-slate-400">
-          Chưa có dòng PPCT. Bấm <strong>"Nạp dữ liệu mẫu"</strong>, tải file Excel/CSV hoặc bấm <strong>"Thêm dòng tiết"</strong>.
+      if (!tbody) return;
+      const q = ($('ppctSearchInput')?.value || '').trim().toLowerCase();
+      const visibleRows = state.ppctRows.filter((row) => {
+        if (!q) return true;
+        const hay = `${row.week || ''} ${row.ppct || ''} ${row.title || ''} ${row.focus || ''} ${row.lesson || ''}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      const checkedCount = state.ppctRows.filter((r) => r.checked !== false).length;
+      $('statusPpctCount').textContent = `Đã chọn: ${checkedCount} tiết`;
+      if ($('ppctAiSelectedCount')) $('ppctAiSelectedCount').textContent = `${checkedCount} tiết đang chọn`;
+
+      if (visibleRows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="px-3 py-8 text-center text-slate-400">
+          Không có dòng PPCT phù hợp bộ lọc. Hãy đổi từ khóa tìm kiếm hoặc chọn Khối / Học kỳ khác.
         </td></tr>`;
         return;
       }
-      tbody.innerHTML = state.ppctRows.map((row, idx) => `
-        <tr data-row-id="${row.id}" class="hover:bg-slate-50">
-          <td class="p-1.5"><input type="text" data-field="week" value="${escapeHtml(row.week)}" placeholder="Tuần ${idx + 1}" class="w-full px-2 py-1 border border-slate-200 rounded-lg text-xs font-semibold text-indigo-700" /></td>
-          <td class="p-1.5"><input type="text" data-field="ppct" value="${escapeHtml(row.ppct)}" placeholder="Tiết ${idx + 1}" class="w-full px-2 py-1 border border-slate-200 rounded-lg text-xs font-semibold text-rose-700" /></td>
-          <td class="p-1.5"><input type="text" data-field="title" value="${escapeHtml(row.title)}" placeholder="Tên bài / Nội dung tiết" class="w-full px-2 py-1 border border-slate-200 rounded-lg text-xs" /></td>
-          <td class="p-1.5"><input type="text" data-field="focus" value="${escapeHtml(row.focus)}" placeholder="Trọng tâm KT–KN" class="w-full px-2 py-1 border border-slate-200 rounded-lg text-xs" /></td>
-          <td class="p-1.5 text-center">
-            <button type="button" data-del-ppct="${row.id}" class="text-slate-400 hover:text-rose-600 p-1" title="Xóa dòng">
-              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-            </button>
-          </td>
-        </tr>
-      `).join('');
 
-      tbody.querySelectorAll('input').forEach((inp) => {
-        inp.addEventListener('input', (e) => {
-          const id = e.target.closest('tr').dataset.rowId;
-          const field = e.target.dataset.field;
-          const row = state.ppctRows.find((r) => r.id === id);
-          if (row) row[field] = e.target.value;
+      tbody.innerHTML = visibleRows.map((row) => {
+        const isChecked = row.checked !== false;
+        const trackBadge = row.track === 'cd'
+          ? '<span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200 shrink-0">CĐ</span>'
+          : '<span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 shrink-0">CK</span>';
+        const subText = (row.focus || row.lesson || '').trim();
+        const shortSub = subText.length > 105 ? subText.slice(0, 104).trim() + '…' : subText;
+        return `
+        <tr data-row-id="${row.id}" class="${isChecked ? 'bg-emerald-50/45' : 'bg-white'} hover:bg-emerald-50/70 transition">
+          <td class="px-2.5 py-2.5 text-center align-top">
+            <input type="checkbox" data-toggle-ppct="${row.id}" ${isChecked ? 'checked' : ''} class="w-3.5 h-3.5 accent-emerald-700 cursor-pointer mt-0.5" />
+          </td>
+          <td class="px-2 py-2.5 align-top font-bold text-indigo-700 whitespace-nowrap">${escapeHtml(row.week || '—')}</td>
+          <td class="px-2 py-2.5 align-top font-bold text-blue-700 whitespace-nowrap">${escapeHtml(row.ppct || '—')}</td>
+          <td class="px-2.5 py-2.5 align-top">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-bold text-slate-900 leading-snug">${escapeHtml(row.title || 'Chưa có tên bài')}</div>
+                ${shortSub ? `<div class="text-[11px] text-slate-500 mt-0.5 leading-snug">${escapeHtml(shortSub)}</div>` : ''}
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                ${trackBadge}
+                <button type="button" data-del-ppct="${row.id}" class="text-slate-300 hover:text-rose-600 p-0.5" title="Xóa dòng">
+                  <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          </td>
+        </tr>`;
+      }).join('');
+
+      tbody.querySelectorAll('[data-toggle-ppct]').forEach((cb) => {
+        cb.addEventListener('change', (e) => {
+          const row = state.ppctRows.find((r) => r.id === e.target.dataset.togglePpct);
+          if (row) row.checked = e.target.checked;
+          const cnt = state.ppctRows.filter((r) => r.checked !== false).length;
+          $('statusPpctCount').textContent = `Đã chọn: ${cnt} tiết`;
+          if ($('ppctAiSelectedCount')) $('ppctAiSelectedCount').textContent = `${cnt} tiết đang chọn`;
+          const tr = e.target.closest('tr');
+          if (tr) {
+            tr.classList.toggle('bg-emerald-50/45', e.target.checked);
+            tr.classList.toggle('bg-white', !e.target.checked);
+          }
         });
       });
 
@@ -3239,40 +3312,71 @@ IV. RÚT KINH NGHIỆM SAU BÀI DẠY
         }).join('');
     }
 
-    function applyBuiltinPpct(showMsg = true) {
-      const setKey = $('builtinPpctSet')?.value || 'van10_main';
-      const lessonFilter = $('builtinPpctLesson')?.value || '__ALL__';
-      const includeSelf = $('builtinIncludeSelfStudy')?.checked ?? true;
-      const ds = BUILTIN_PPCT[setKey];
-      if (!ds) return;
+    let currentPpctGrade = '12';
 
-      const filtered = ds.rows.filter((r) => {
-        if (!includeSelf && r.isSelfStudy) return false;
-        if (lessonFilter !== '__ALL__' && r.lesson !== lessonFilter) return false;
-        return true;
+    function setPpctGradeTabUI(grade) {
+      currentPpctGrade = String(grade || '12');
+      document.querySelectorAll('.ppct-grade-tab').forEach((btn) => {
+        const active = btn.dataset.gradeTab === currentPpctGrade;
+        btn.className = 'ppct-grade-tab px-3 py-1.5 rounded-lg text-xs font-bold transition ' +
+          (active ? 'bg-emerald-700 text-white shadow-sm' : 'text-slate-700 hover:text-slate-900');
+      });
+    }
+
+    function getActiveBuiltinDatasets() {
+      const track = $('ppctTrackFilter')?.value || 'main';
+      const g = currentPpctGrade || '12';
+      const keys = track === 'all' ? [`van${g}_main`, `van${g}_cd`] : [`van${g}_${track}`];
+      if ($('builtinPpctSet')) {
+        const compatKey = track === 'cd' ? `van${g}_cd` : `van${g}_main`;
+        if (BUILTIN_PPCT[compatKey]) $('builtinPpctSet').value = compatKey;
+      }
+      return keys
+        .filter((k) => BUILTIN_PPCT[k])
+        .map((k) => ({ key: k, track: k.endsWith('_cd') ? 'cd' : 'main', ds: BUILTIN_PPCT[k] }));
+    }
+
+    function applyBuiltinPpct(showMsg = true) {
+      const datasets = getActiveBuiltinDatasets();
+      const lessonFilter = $('builtinPpctLesson')?.value || '__ALL__';
+      const termFilter = $('ppctTermFilter')?.value || 'all';
+      const includeSelf = $('builtinIncludeSelfStudy')?.checked ?? true;
+      if (datasets.length === 0) return;
+
+      const combined = [];
+      datasets.forEach(({ track, ds }) => {
+        (ds.rows || []).forEach((r) => {
+          if (!includeSelf && r.isSelfStudy) return;
+          if (lessonFilter !== '__ALL__' && r.lesson !== lessonFilter) return;
+          const wNum = extractWeekNumber(r.week);
+          if (termFilter === 'hk1' && wNum > 18) return;
+          if (termFilter === 'hk2' && (wNum > 0 && wNum <= 18)) return;
+          combined.push({
+            id: uid('p'),
+            week: r.week,
+            ppct: r.ppct,
+            title: r.title,
+            focus: r.focus || '',
+            lesson: r.lesson || '',
+            isSelfStudy: !!r.isSelfStudy,
+            track,
+            checked: true,
+          });
+        });
       });
 
-      state.ppctRows = filtered.map((r) => ({
-        id: uid('p'),
-        week: r.week,
-        ppct: r.ppct,
-        title: r.title,
-        focus: r.focus || '',
-        lesson: r.lesson || '',
-        isSelfStudy: !!r.isSelfStudy,
-      }));
-
-      // Auto-fill header metadata cleanly
-      if (!$('metaSchool').value.trim()) $('metaSchool').value = ds.school;
-      if (!$('metaDept').value.trim() || $('metaDept').value.trim() === 'Tổ Ngữ văn') $('metaDept').value = ds.dept;
-      $('metaGrade').value = ds.grade;
-      if (!$('metaYear').value.trim()) $('metaYear').value = ds.year;
+      state.ppctRows = combined;
+      const firstDs = datasets[0].ds;
+      if (!$('metaSchool').value.trim()) $('metaSchool').value = firstDs.school || 'THPT Quang Trung';
+      if (!$('metaDept').value.trim() || $('metaDept').value.trim() === 'Tổ Ngữ văn') $('metaDept').value = firstDs.dept || 'Tổ Ngữ văn';
+      $('metaGrade').value = firstDs.grade || `Ngữ văn ${currentPpctGrade}`;
+      if (!$('metaYear').value.trim()) $('metaYear').value = firstDs.year || '2026 - 2027';
 
       renderPpctTable();
       saveDraftToStorage();
       if (showMsg) {
-        const scopeLabel = lessonFilter === '__ALL__' ? 'toàn bộ cả năm' : lessonFilter;
-        showToast(`Đã áp dụng ${state.ppctRows.length} tiết/dòng từ ${ds.label} (${scopeLabel})!`);
+        const termLbl = termFilter === 'hk1' ? 'HK I' : termFilter === 'hk2' ? 'HK II' : 'Cả năm';
+        showToast(`Đã lọc ${state.ppctRows.length} tiết • Ngữ văn ${currentPpctGrade} (${termLbl})!`);
       }
     }
 
@@ -3318,6 +3422,9 @@ IV. RÚT KINH NGHIỆM SAU BÀI DẠY
 
       // Auto-sync built-in PPCT to van12_main & matching lesson
       if ($('builtinPpctSet') && BUILTIN_PPCT.van12_main) {
+        setPpctGradeTabUI('12');
+        if ($('ppctTrackFilter')) $('ppctTrackFilter').value = 'main';
+        if ($('ppctTermFilter')) $('ppctTermFilter').value = 'all';
         $('builtinPpctSet').value = 'van12_main';
         populateBuiltinLessonFilter();
         const ppctLessonSel = $('builtinPpctLesson');
@@ -3414,6 +3521,36 @@ IV. RÚT KINH NGHIỆM SAU BÀI DẠY
           applyBuiltinPpct(true);
         });
         $('btnApplyBuiltinPpct').addEventListener('click', () => applyBuiltinPpct(true));
+        setPpctGradeTabUI('12');
+        document.querySelectorAll('.ppct-grade-tab').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            setPpctGradeTabUI(btn.dataset.gradeTab);
+            const compatKey = ($('ppctTrackFilter')?.value === 'cd') ? `van${currentPpctGrade}_cd` : `van${currentPpctGrade}_main`;
+            if ($('builtinPpctSet') && BUILTIN_PPCT[compatKey]) $('builtinPpctSet').value = compatKey;
+            populateBuiltinLessonFilter();
+            applyBuiltinPpct(true);
+          });
+        });
+        if ($('ppctTermFilter')) {
+          $('ppctTermFilter').addEventListener('change', () => applyBuiltinPpct(true));
+        }
+        if ($('ppctTrackFilter')) {
+          $('ppctTrackFilter').addEventListener('change', () => {
+            const compatKey = ($('ppctTrackFilter').value === 'cd') ? `van${currentPpctGrade}_cd` : `van${currentPpctGrade}_main`;
+            if ($('builtinPpctSet') && BUILTIN_PPCT[compatKey]) $('builtinPpctSet').value = compatKey;
+            populateBuiltinLessonFilter();
+            applyBuiltinPpct(true);
+          });
+        }
+        if ($('ppctSearchInput')) {
+          $('ppctSearchInput').addEventListener('input', () => renderPpctTable());
+        }
+        if ($('ppctCheckAll')) {
+          $('ppctCheckAll').addEventListener('change', (e) => {
+            state.ppctRows.forEach((r) => { r.checked = e.target.checked; });
+            renderPpctTable();
+          });
+        }
         if (state.ppctRows.length === 0) {
           applyBuiltinPpct(false);
         }
@@ -4707,6 +4844,161 @@ Chỉ trả về JSON hợp lệ theo đúng cấu trúc (không kèm markdown):
         });
         $('pptxModal').addEventListener('click', (e) => {
           if (e.target === $('pptxModal')) closePptxModal();
+        });
+      }
+    });
+
+    // =============================================
+    // AI COMPOSE FROM SELECTED PPCT ROWS + PHỤ LỤC IV
+    // =============================================
+    function findMatchingBuiltinLesson12Text(selectedRows) {
+      if (typeof BUILTIN_LESSONS_12 === 'undefined' || !Array.isArray(BUILTIN_LESSONS_12)) return '';
+      const matchedTexts = [];
+      const seenKeys = new Set();
+      selectedRows.forEach((row) => {
+        const lessonName = String(row.lesson || '').trim();
+        const bai = BUILTIN_LESSONS_12.find((b) => lessonName && b.ppctLesson === lessonName);
+        if (bai && !seenKeys.has(bai.key)) {
+          seenKeys.add(bai.key);
+          // Match specific units by keyword if title matches, else take first 2 units summary
+          const rowLow = String(row.title || '').toLowerCase();
+          const unitMatch = bai.units.find((u) => {
+            const uLow = u.title.toLowerCase();
+            return uLow.split(/[:(]/)[0].trim().length > 3 && rowLow.includes(uLow.split(/[:(]/)[0].trim());
+          });
+          if (unitMatch) {
+            matchedTexts.push(`=== ${unitMatch.title} ===\n${unitMatch.text}`);
+          } else {
+            matchedTexts.push(bai.units.map((u) => `=== ${u.title} ===\n${u.text}`).join('\n\n'));
+          }
+        }
+      });
+      return matchedTexts.join('\n\n').slice(0, 22000);
+    }
+
+    async function composeSelectedPpctWithAi() {
+      const selectedRows = (state.ppctRows || []).filter((r) => r.checked !== false);
+      if (selectedRows.length === 0) {
+        showToast('Hãy tích chọn ít nhất 1 tiết trong bảng PPCT trước khi soạn bằng AI.', 'warn');
+        return;
+      }
+      if (!aiCfg?.apiKey) {
+        showToast('Hãy nhập Gemini API Key cá nhân ở mục Trợ lý AI để biên soạn tự động theo từng tiết.', 'warn');
+        return;
+      }
+
+      // Limit batch size so AI always returns complete valid JSON per period
+      const batchRows = selectedRows.slice(0, 8);
+      if (selectedRows.length > 8) {
+        showToast(`Đang chọn ${selectedRows.length} tiết — AI sẽ biên soạn trước 8 tiết đầu để đảm bảo đầy đủ nội dung.`, 'warn');
+      }
+
+      const useOriginal = $('ppctAiUseOriginal')?.checked ?? true;
+      const integrateDs = $('ppctAiIntegrateDs')?.checked ?? false;
+      const extraNote = ($('ppctAiExtraNote')?.value || '').trim();
+      const savedRules = (aiCfg.teacherRules || '').trim();
+      const grade = $('metaGrade').value.trim() || `Ngữ văn ${currentPpctGrade || '12'}`;
+      const school = $('metaSchool').value.trim() || 'THPT Quang Trung';
+      const teacher = $('metaTeacher').value.trim() || 'Trần Mỹ Ánh';
+
+      let originalSource = '';
+      if (useOriginal) {
+        originalSource = ($('rawLessonText')?.value || '').trim();
+        if (!originalSource && String(currentPpctGrade) === '12') {
+          originalSource = findMatchingBuiltinLesson12Text(batchRows);
+        }
+      }
+
+      // Sync the Step 3 NLS/ATM checkbox cleanly with the user's choice here
+      state.digitalSafety.enabled = integrateDs;
+      if (typeof syncDigitalSafetyControlsFromState === 'function') syncDigitalSafetyControlsFromState();
+
+      const btn = $('btnPpctAiCompose');
+      btn.disabled = true;
+      $('btnPpctAiComposeText').textContent = `AI đang soạn ${batchRows.length} tiết...`;
+      try {
+        const dsRule = integrateDs
+          ? 'TÍCH HỢP NĂNG LỰC SỐ & AN TOÀN MẠNG (nếu phù hợp với tiết học): bám theo Thông tư 02/2025/TT-BGDĐT, Công văn 3456/BGDĐT-GDPT (mức Nâng cao 1 – NC1), Công văn 6206/BGDĐT-GDPT (14/09/2026) và Quyết định 3307/QĐ-BGDĐT (12/11/2026). Thể hiện cụ thể cả trong mục Kỹ năng/Năng lực VÀ lồng ghép thành hoạt động rõ ràng trong tiến trình dạy học.'
+          : 'Không cần chèn thêm mục Năng lực số / An toàn mạng trừ khi giáo án gốc đã có sẵn.';
+
+        const prompt = `Bạn là giáo viên giỏi môn Ngữ văn tại Việt Nam, am hiểu sâu Chương trình GDPT 2018 (Kết nối tri thức với cuộc sống) và Công văn 5512 (Phụ lục IV).
+Thông tin: Trường ${school} | Giáo viên: ${teacher} | Môn/Khối: ${grade}.
+Nhiệm vụ: Biên soạn hoàn chỉnh kế hoạch bài dạy (giáo án) TÁCH RIÊNG CHO TỪNG TIẾT trong danh sách PPCT sau đây:
+${batchRows.map((r, i) => `${i + 1}. ${r.week} | ${r.ppct} | ${r.title}${r.focus ? ` | Ghi chú/Trọng tâm PPCT: ${r.focus}` : ''}`).join('\n')}
+
+${originalSource ? `GIÁO ÁN GỐC (PHỤ LỤC IV) ĐỂ BÁM SÁT VÀ PHÂN BỔ LẠI THEO TỪNG TIẾT:\n${originalSource.slice(0, 22000)}\n` : '(Không có giáo án gốc đính kèm — hãy soạn mới chuẩn Công văn 5512 bám sát SGK Kết nối tri thức với cuộc sống.)\n'}
+${dsRule}
+${savedRules ? `\nYÊU CẦU RIÊNG CỦA GIÁO VIÊN:\n${savedRules}` : ''}
+${extraNote ? `\nGHI CHÚ BỔ SUNG:\n${extraNote}` : ''}
+
+Chỉ trả về JSON hợp lệ với đúng cấu trúc (không kèm markdown):
+{
+  "topicTitle": "Tên chủ đề / bài học tổng quát",
+  "periods": [
+    {
+      "week": "Tuần ...",
+      "ppct": "Tiết ...",
+      "title": "...",
+      "lesson": "Tên bài học / chủ đề",
+      "duration": "45 phút (1 tiết)",
+      "knowledge": "...",
+      "skills": "...",
+      "qualities": "...",
+      "equipment": "...",
+      "content": "Hoạt động 1: Khởi động\\na. Mục tiêu\\n...\\nb. Nội dung\\n...\\nc. Sản phẩm\\n...\\nd. Tổ chức thực hiện\\nBước 1. ...\\nHoạt động 2: Hình thành kiến thức mới\\n..."
+    }
+  ]
+}
+Bắt buộc: Trả về ĐỦ ${batchRows.length} phần tử trong mảng periods, mỗi tiết đều đủ Kiến thức (knowledge), Kỹ năng/Năng lực (skills) và Phẩm chất (qualities).`;
+
+        const { text, model } = await callGeminiWithAutoFallback(aiCfg.apiKey, prompt, true);
+        const parsed = extractJsonFromText(text);
+        if (!parsed || !Array.isArray(parsed.periods) || parsed.periods.length === 0) {
+          throw new Error('Phản hồi AI không đúng định dạng danh sách tiết JSON.');
+        }
+
+        state.topicTitle = parsed.topicTitle || batchRows[0].lesson || batchRows[0].title;
+        state.periods = parsed.periods.map((p, idx) => ({
+          id: uid('per'),
+          week: p.week || batchRows[idx]?.week || `Tuần ${idx + 1}`,
+          ppct: p.ppct || batchRows[idx]?.ppct || `Tiết ${idx + 1}`,
+          title: p.title || batchRows[idx]?.title || `Tiết ${idx + 1}`,
+          lesson: p.lesson || batchRows[idx]?.lesson || state.topicTitle,
+          duration: p.duration || '45 phút (1 tiết)',
+          knowledge: p.knowledge || '',
+          skills: p.skills || '',
+          qualities: p.qualities || '',
+          equipment: p.equipment || 'SGK, SGV, máy tính, máy chiếu, phiếu học tập.',
+          content: p.content || '',
+          homework: p.homework || '',
+          reflection: p.reflection || '',
+        }));
+        state.selectedExportIds = state.periods.map((p) => p.id);
+        $('badgePeriodCount').textContent = String(state.periods.length);
+
+        saveDraftToStorage();
+        switchStep(2);
+        showToast(`AI (${model}) đã biên soạn xong ${state.periods.length} tiết bám sát PPCT & Phụ lục IV!`);
+      } catch (err) {
+        console.error(err);
+        showToast('Lỗi khi soạn bằng AI: ' + (err.message || err), 'warn');
+      } finally {
+        btn.disabled = false;
+        $('btnPpctAiComposeText').textContent = 'Soạn bằng AI (theo tiết)';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if ($('btnPpctAiCompose')) {
+        $('btnPpctAiCompose').addEventListener('click', composeSelectedPpctWithAi);
+      }
+      if ($('ppctAiIntegrateDs')) {
+        $('ppctAiIntegrateDs').checked = !!(state.digitalSafety?.enabled);
+        $('ppctAiIntegrateDs').addEventListener('change', (e) => {
+          state.digitalSafety.enabled = e.target.checked;
+          if (typeof syncDigitalSafetyControlsFromState === 'function') syncDigitalSafetyControlsFromState();
+          saveDraftToStorage();
+          renderA4Preview();
         });
       }
     });
