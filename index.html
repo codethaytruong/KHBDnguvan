@@ -2577,7 +2577,21 @@ IV. RÚT KINH NGHIỆM SAU BÀI DẠY
           <div style="${headingStyle('#fffbeb', '#b45309', '#92400e')}">II. THIẾT BỊ DẠY HỌC VÀ HỌC LIỆU</div>
           <div style="margin-left:6px;">${equipHtml}</div>
           <div style="${headingStyle('#ecfdf5', '#047857', '#065f46')}">III. TIẾN TRÌNH DẠY HỌC</div>
-          <div style="margin-left:6px;">${progressBodyHtml}</div>
+          <div style="margin-left:6px;">${progressBodyHtml}
+            ${(() => {
+              const dsAct = buildDigitalSafetyActivity(docItem);
+              if (!dsAct) return '';
+              return `<div style="margin-top:10px; border:1px solid #0891b2; border-radius:6px; overflow:hidden; background:#ecfeff;">
+                <div style="background:#0e7490; color:#ffffff; font-weight:700; padding:5px 10px; font-size:${fontSize - 1}pt;">${escapeHtml(dsAct.title)}</div>
+                <div style="padding:7px 10px; font-size:${fontSize - 0.5}pt; line-height:1.45;">
+                  <p style="margin:2px 0;"><strong>a. Mục tiêu:</strong> ${escapeHtml(dsAct.mucTieu)}</p>
+                  <p style="margin:2px 0;"><strong>b. Nội dung:</strong> ${escapeHtml(dsAct.noiDung)}</p>
+                  <p style="margin:2px 0;"><strong>c. Sản phẩm:</strong> ${escapeHtml(dsAct.sanPham)}</p>
+                  <p style="margin:2px 0;"><strong>d. Tổ chức thực hiện:</strong> ${escapeHtml(dsAct.toChuc)}</p>
+                </div>
+              </div>`;
+            })()}
+          </div>
           <div style="${headingStyle('#eef2ff', '#4338ca', '#3730a3')}">IV. RÚT KINH NGHIỆM SAU TIẾT DẠY</div>
           <div style="margin-left:6px;">${textLinesToHtml(pFirst.reflection || state.sharedReflection)}</div>
           ${sigHtml}
@@ -2656,6 +2670,56 @@ IV. RÚT KINH NGHIỆM SAU BÀI DẠY
       if (ds.includeAiSafety) parts.push('Sử dụng AI an toàn, kiểm chứng nguồn tin và trung thực học thuật (không nhập dữ liệu cá nhân vào AI)');
       if (parts.length === 0) return '';
       return `TÍCH HỢP BẮT BUỘC (vào mục Năng lực và hoạt động học phù hợp): ${parts.join('; ')}.`;
+    }
+
+    function buildDigitalSafetyActivity(docItem) {
+      const ds = state.digitalSafety || {};
+      if (!ds.enabled) return null;
+      const cat = detectLessonCategoryForDS(docItem);
+      const mapByCat = {
+        reading: {
+          title: 'Hoạt động lồng ghép: Khai thác tư liệu số & Kiểm chứng nguồn tin (Năng lực số & An toàn mạng)',
+          mucTieu: 'Vận dụng năng lực số (TT 02/2025, CV 3456 – mức NC1) và nguyên tắc an toàn mạng (CV 6206, QĐ 3307) khi tra cứu, chia sẻ tư liệu văn học trực tuyến.',
+          noiDung: 'HS tìm kiếm thông tin về tác giả/tác phẩm từ ít nhất 2 nguồn số uy tín, phát hiện chi tiết sai lệch hoặc trích dẫn cắt ghép trên mạng xã hội; ghi rõ nguồn trích dẫn.',
+          sanPham: 'Phiếu kiểm chứng nguồn tin ngắn (3–5 dòng: tên nguồn, đường dẫn, mức độ tin cậy, dẫn chứng đối chiếu).',
+          toChuc: 'GV giao nhiệm vụ nhóm/cá nhân (2–3 phút cuối tiết hoặc giao về nhà); lưu ý HS không nhấn link lạ/mã QR không rõ nguồn gốc, không nhập dữ liệu cá nhân vào công cụ AI khi tra cứu.',
+        },
+        language: {
+          title: 'Hoạt động lồng ghép: Ngôn ngữ mạng văn minh & Phòng chống lừa đảo (Năng lực số & An toàn mạng)',
+          mucTieu: 'Nhận diện ngôn ngữ thao túng cảm xúc, tin giả/lừa đảo trực tuyến và thực hành giao tiếp văn minh trên môi trường số (CV 6206, QĐ 3307, mã 4.3.NC1b).',
+          noiDung: 'HS phân tích 1–2 mẫu tin nhắn/bình luận trực tuyến có dấu hiệu giật gân, nói mỉa ác ý hoặc giả danh lừa đảo; đề xuất cách phản hồi văn minh và an toàn.',
+          sanPham: 'Nhận xét nhanh hoặc quy tắc ứng xử 3 điểm khi bình luận/chia sẻ trên mạng xã hội.',
+          toChuc: 'GV chiếu ví dụ tình huống thực tế, HS thảo luận cặp đôi trong 3 phút; GV chốt nguyên tắc: Kiểm chứng trước khi tin – Dừng lại trước khi chia sẻ – Báo cáo/chặn tài khoản gây hại.',
+        },
+        writing: {
+          title: 'Hoạt động lồng ghép: Trích dẫn số, bảo mật & sử dụng AI trung thực (Năng lực số & An toàn mạng)',
+          mucTieu: 'Đảm bảo bản quyền, bảo vệ dữ liệu cá nhân và trung thực học thuật khi soạn thảo văn bản số có tham khảo AI (TT 02/2025, CV 6206, QĐ 3307).',
+          noiDung: 'HS rà soát bài viết/dàn ý: ghi rõ nguồn tài liệu số đã tham khảo, loại bỏ thông tin riêng tư trước khi nộp trực tuyến; nếu có dùng AI gợi ý ý tưởng thì ghi chú rõ phần tham khảo và tự kiểm chứng.',
+          sanPham: 'Mục "Nguồn tài liệu tham khảo & cam kết trung thực học thuật" cuối bài viết.',
+          toChuc: 'GV hướng dẫn HS thực hiện checklist 3 bước trước khi nộp bài: (1) Ghi nguồn số, (2) Ẩn/bảo vệ thông tin cá nhân, (3) Không sao chép nguyên văn nội dung từ AI.',
+        },
+        speaking: {
+          title: 'Hoạt động lồng ghép: Thuyết trình & hợp tác số an toàn (Năng lực số & An toàn mạng)',
+          mucTieu: 'Thực hiện hợp tác, chia sẻ sản phẩm thuyết trình và phản hồi tích cực trên không gian số; tôn trọng quyền riêng tư hình ảnh (4.3.NC1a–b).',
+          noiDung: 'HS xin phép trước khi sử dụng hình ảnh/video của bạn học trong slide thuyết trình; góp ý cho nhóm bạn bằng ngôn ngữ tôn trọng, xây dựng.',
+          sanPham: 'Slide/bài trình bày có ghi nguồn hình ảnh và phần nhận xét văn minh của nhóm bạn.',
+          toChuc: 'GV nhắc quy tắc an toàn trước khi các nhóm trình bày; đánh giá thêm tiêu chí ghi nguồn tư liệu và thái độ phản hồi tôn trọng.',
+        },
+        review: {
+          title: 'Hoạt động lồng ghép: Ôn tập số an toàn & bảo mật tài khoản (Năng lực số & An toàn mạng)',
+          mucTieu: 'Khai thác nguồn ôn tập chính thống, bảo mật tài khoản học tập (4.1.NC1a) và phòng tránh đường dẫn đề thi giả mạo (CV 6206, QĐ 3307).',
+          noiDung: 'HS kiểm tra nhanh độ tin cậy của 1 nguồn tài liệu/đề ôn tập trực tuyến và nhắc lại quy tắc bảo vệ mật khẩu, xác thực 2 lớp trên nền tảng học tập.',
+          sanPham: 'Danh mục nguồn ôn tập chính thống (SGK, trang Sở/Bộ, kho học liệu lớp).',
+          toChuc: 'GV dành 2 phút cuối tiết chốt lại nguồn ôn tập tin cậy và cách tìm hỗ trợ từ GV/gia đình (Tổng đài 111 khi cần) nếu gặp rủi ro trực tuyến.',
+        },
+      };
+      const base = mapByCat[cat] || mapByCat.reading;
+      const parts = [];
+      if (ds.includeNls) parts.push('TT 02/2025 & CV 3456 (NC1)');
+      if (ds.includeSafety) parts.push('CV 6206 & QĐ 3307 (ATM)');
+      if (ds.includeAiSafety) parts.push('AI an toàn');
+      if (parts.length === 0) return null;
+      return { ...base, badge: parts.join(' • ') };
     }
 
     function syncDigitalSafetyControlsFromState() {
@@ -3006,6 +3070,32 @@ IV. RÚT KINH NGHIỆM SAU BÀI DẠY
         });
 
         // IV. RÚT KINH NGHIỆM
+        const dsDocxAct = buildDigitalSafetyActivity(docItem);
+        if (dsDocxAct) {
+          children.push(new Paragraph({
+            spacing: { before: 120, after: 30 },
+            shading: { type: ShadingType.CLEAR, fill: '0E7490' },
+            children: [new TextRun({ text: dsDocxAct.title, bold: true, color: 'FFFFFF', size: pt, font })],
+          }));
+          const dsRows = [
+            ['a. Mục tiêu:', dsDocxAct.mucTieu],
+            ['b. Nội dung:', dsDocxAct.noiDung],
+            ['c. Sản phẩm:', dsDocxAct.sanPham],
+            ['d. Tổ chức thực hiện:', dsDocxAct.toChuc],
+          ];
+          dsRows.forEach(([lbl, val]) => {
+            children.push(new Paragraph({
+              spacing: { before: 20, after: 20 },
+              indent: { left: 200 },
+              shading: { type: ShadingType.CLEAR, fill: 'ECFEFF' },
+              children: [
+                new TextRun({ text: lbl + ' ', bold: true, color: '0E7490', size: pt, font }),
+                new TextRun({ text: val, size: pt, font }),
+              ],
+            }));
+          });
+        }
+
         children.push(makeHeading('IV. RÚT KINH NGHIỆM SAU TIẾT DẠY', '4338CA', 'EEF2FF'));
         children.push(...makeLines(pFirst.reflection || state.sharedReflection));
 
@@ -4307,7 +4397,7 @@ Yêu cầu trình bày:
       const hasActs = acts && acts.length > 0;
 
       // Slide 3: Khởi động
-      const warmupText = hasActs ? `${acts[0].content || ''}\n${acts[0].org || ''}` : (p.content || '');
+      const warmupText = hasActs ? `${acts[0].noiDung || ''}\n${acts[0].toChuc || ''}\n${acts[0].combinedCD || ''}\n${acts[0].raw || ''}` : (p.content || '');
       const warmupBullets = splitTextToBullets(warmupText, 4, 140);
       slides.push({
         type: 'Khởi động',
@@ -4320,7 +4410,7 @@ Yêu cầu trình bày:
       const middleSlots = Math.max(2, targetCount - 5);
       const rawBodyLines = splitTextToBullets(
         hasActs && acts.length > 1
-          ? acts.slice(1, Math.max(2, acts.length - 1)).map((a) => `${a.title}\n${a.content || ''}\n${a.product || ''}`).join('\n')
+          ? acts.slice(1, Math.max(2, acts.length - 1)).map((a) => `${a.title}\n${a.noiDung || ''}\n${a.sanPham || ''}\n${a.combinedCD || ''}`).join('\n')
           : (p.content || ''),
         middleSlots * 4,
         145
@@ -4342,7 +4432,7 @@ Yêu cầu trình bày:
 
       // Luyện tập
       const practiceAct = hasActs && acts.length >= 3 ? acts[acts.length - 2] : null;
-      const pracBullets = splitTextToBullets(practiceAct ? `${practiceAct.content || ''}\n${practiceAct.product || ''}` : (p.content || '').slice(-600), 4, 140);
+      const pracBullets = splitTextToBullets(practiceAct ? `${practiceAct.noiDung || ''}\n${practiceAct.sanPham || ''}\n${practiceAct.combinedCD || ''}` : (p.content || '').slice(-600), 4, 140);
       slides.push({
         type: 'Luyện tập',
         title: 'LUYỆN TẬP & THẢO LUẬN',
@@ -4374,6 +4464,23 @@ Yêu cầu trình bày:
       currentPptxSlides = slides.slice(0, 10);
       renderPptxSlidesPreview();
       showToast(`Đã tạo nhanh ${currentPptxSlides.length} slide offline cho ${p.ppct}!`);
+    }
+
+    function extractJsonFromText(raw) {
+      const s = String(raw || '').trim()
+        .replace(/^```(?:json)?\s*/i, '')
+        .replace(/\s*```$/i, '')
+        .trim();
+      try {
+        return JSON.parse(s);
+      } catch (e) {
+        const first = s.indexOf('{');
+        const last = s.lastIndexOf('}');
+        if (first !== -1 && last > first) {
+          return JSON.parse(s.slice(first, last + 1));
+        }
+        throw e;
+      }
     }
 
     async function generatePptxWithAi() {
@@ -4451,7 +4558,7 @@ Chỉ trả về JSON hợp lệ theo đúng cấu trúc (không kèm markdown):
 
     function renderPptxSlidesPreview() {
       const container = $('pptxSlidesPreview');
-      const preset = getColorPreset();
+      const preset = getActivePreset();
       $('pptxSlideSummary').textContent = `${currentPptxSlides.length} slide`;
       $('btnDownloadPptxFile').disabled = currentPptxSlides.length === 0;
 
@@ -4521,7 +4628,7 @@ Chỉ trả về JSON hợp lệ theo đúng cấu trúc (không kèm markdown):
       }
       if (!currentPptxSlides.length) return;
       const p = getSelectedPptxPeriod();
-      const preset = getColorPreset();
+      const preset = getActivePreset();
       const primaryHex = (preset.primaryHex || 'BE123C').replace('#', '');
       const softHex = (preset.softHex || 'FFF1F2').replace('#', '');
       const school = $('metaSchool').value.trim() || 'THPT Quang Trung';
