@@ -9,6 +9,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
@@ -891,6 +892,42 @@
                   <input id="expIncHeader" type="checkbox" checked class="accent-rose-600" />
                   Kèm khung Trường / Tổ / Giáo viên
                 </label>
+                <div class="mt-2 pt-2.5 border-t border-slate-200 space-y-2">
+                  <label class="flex items-start gap-2 cursor-pointer">
+                    <input id="expIncDigitalSafety" type="checkbox" checked class="accent-cyan-700 mt-0.5" />
+                    <span>
+                      <span class="font-bold text-cyan-800">Chèn Năng lực số &amp; An toàn mạng</span>
+                      <span class="block text-[10px] text-slate-500">Theo TT 02/2025, CV 3456, CV 6206 &amp; QĐ 3307 (2025–2026). Bỏ tích nếu không muốn chèn.</span>
+                    </span>
+                  </label>
+                  <div id="digitalSafetyOptionsBox" class="ml-5 p-2.5 rounded-xl bg-cyan-50/70 border border-cyan-200 space-y-2">
+                    <div class="space-y-1.5 text-[11px] text-slate-700">
+                      <label class="flex items-center gap-2 cursor-pointer">
+                        <input id="dsIncludeNls" type="checkbox" checked class="accent-cyan-700" />
+                        <span>Năng lực số (TT 02/2025, CV 3456 — mức NC1)</span>
+                      </label>
+                      <label class="flex items-center gap-2 cursor-pointer">
+                        <input id="dsIncludeSafety" type="checkbox" checked class="accent-cyan-700" />
+                        <span>An toàn mạng (CV 6206, QĐ 3307 — 2026)</span>
+                      </label>
+                      <label class="flex items-center gap-2 cursor-pointer">
+                        <input id="dsIncludeAiSafety" type="checkbox" checked class="accent-cyan-700" />
+                        <span>Sử dụng AI an toàn &amp; trung thực học thuật</span>
+                      </label>
+                    </div>
+                    <div>
+                      <label for="dsPresetMode" class="block text-[10px] font-bold text-cyan-900 mb-1">Chế độ gợi ý nội dung</label>
+                      <select id="dsPresetMode" class="w-full px-2.5 py-1.5 text-[11px] font-medium rounded-lg border border-cyan-200 bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                        <option value="auto" selected>Tự động theo loại tiết Ngữ văn</option>
+                        <option value="reading">Đọc hiểu văn bản</option>
+                        <option value="language">Thực hành tiếng Việt</option>
+                        <option value="writing">Viết / Báo cáo nghiên cứu</option>
+                        <option value="speaking">Nói và nghe</option>
+                        <option value="review">Ôn tập / Kiểm tra</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
                 <label class="flex items-center gap-2 cursor-pointer">
                   <input id="expIncPpctTable" type="checkbox" checked class="accent-rose-600" />
                   Kèm bảng tóm tắt Tuần & PPCT đầu bài
@@ -911,6 +948,11 @@
                   class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm shadow transition">
                   <i data-lucide="file-down" class="w-4 h-4"></i>
                   Xuất file Word (.docx)
+                </button>
+                <button id="btnOpenPptxModal" type="button"
+                  class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-bold text-xs sm:text-sm shadow transition">
+                  <i data-lucide="presentation" class="w-4 h-4"></i>
+                  Xuất trình chiếu (.pptx) • AI 7–10 slide
                 </button>
                 <div class="grid grid-cols-2 gap-2">
                   <button id="btnExportHtml" type="button"
@@ -1218,6 +1260,13 @@ IV. RÚT KINH NGHIỆM SAU BÀI DẠY
       layoutTemplate: 'phuluc4', // 'phuluc4' | 'twocol' | 'banner'
       exportScope: 'period', // 'period' | 'week' | 'all'
       selectedExportIds: [], // period ids or week names
+      digitalSafety: {
+        enabled: true,
+        includeNls: true,
+        includeSafety: true,
+        includeAiSafety: true,
+        presetMode: 'auto',
+      },
     };
 
     // =============================================
@@ -1268,6 +1317,7 @@ IV. RÚT KINH NGHIỆM SAU BÀI DẠY
             year: $('metaYear').value,
           },
           colorPresetId: state.colorPresetId,
+          digitalSafety: state.digitalSafety,
         }));
       } catch (e) {}
     }
@@ -1285,6 +1335,9 @@ IV. RÚT KINH NGHIỆM SAU BÀI DẠY
           if (data.meta.year) $('metaYear').value = data.meta.year;
         }
         if (data.colorPresetId) state.colorPresetId = data.colorPresetId;
+        if (data.digitalSafety && typeof data.digitalSafety === 'object') {
+          state.digitalSafety = { ...state.digitalSafety, ...data.digitalSafety };
+        }
       } catch (e) {}
     }
 
@@ -2512,6 +2565,14 @@ IV. RÚT KINH NGHIỆM SAU BÀI DẠY
             <p style="font-weight:700; color:${preset.primary}; margin:6px 0 2px 0;">1. Về kiến thức:</p>${knowHtml}
             <p style="font-weight:700; color:#047857; margin:8px 0 2px 0;">2. Về kỹ năng / năng lực:</p>${skillHtml}
             <p style="font-weight:700; color:#4338ca; margin:8px 0 2px 0;">3. Về phẩm chất:</p>${qualHtml}
+            ${(() => {
+              const dsLines = buildDigitalSafetyLines(docItem);
+              if (!dsLines.length) return '';
+              return `<div style="margin-top:8px; padding:6px 10px; background:#ecfeff; border-left:3px solid #0e7490; border-radius:4px;">
+                <p style="font-weight:700; color:#0e7490; margin:0 0 3px 0;">4. Năng lực số &amp; Giáo dục an toàn mạng (TT 02/2025, CV 3456, CV 6206, QĐ 3307):</p>
+                ${dsLines.map((l) => `<p style="margin:2px 0; text-align:justify;">• ${escapeHtml(l)}</p>`).join('')}
+              </div>`;
+            })()}
           </div>
           <div style="${headingStyle('#fffbeb', '#b45309', '#92400e')}">II. THIẾT BỊ DẠY HỌC VÀ HỌC LIỆU</div>
           <div style="margin-left:6px;">${equipHtml}</div>
@@ -2522,6 +2583,89 @@ IV. RÚT KINH NGHIỆM SAU BÀI DẠY
           ${sigHtml}
         </div>
       `;
+    }
+
+    // =============================================
+    // DIGITAL COMPETENCE & ONLINE SAFETY (2025-2026)
+    // TT 02/2025/TT-BGDĐT, CV 3456/BGDĐT-GDPT (NC1),
+    // CV 6206/BGDĐT-GDPT (14/09/2026), QĐ 3307/QĐ-BGDĐT (12/11/2026)
+    // =============================================
+    function detectLessonCategoryForDS(docItem) {
+      const mode = state.digitalSafety?.presetMode || 'auto';
+      if (mode !== 'auto') return mode;
+      const joined = (docItem?.periods || [])
+        .map((p) => `${p.title || ''} ${p.ppct || ''}`)
+        .join(' ')
+        .toLowerCase();
+      if (/thực hành tiếng việt|tiếng việt|nói mỉa|nghịch ngữ|điển cố|lỗi logic/.test(joined)) return 'language';
+      if (/viết|báo cáo nghiên cứu|nghị luận/.test(joined)) return 'writing';
+      if (/nói và nghe|thuyết trình|trình bày/.test(joined)) return 'speaking';
+      if (/ôn tập|kiểm tra|trả bài/.test(joined)) return 'review';
+      return 'reading';
+    }
+
+    function buildDigitalSafetyLines(docItem) {
+      const ds = state.digitalSafety || {};
+      if (!ds.enabled) return [];
+      const cat = detectLessonCategoryForDS(docItem);
+      const lines = [];
+
+      const nlsByCat = {
+        reading: 'Năng lực số (TT 02/2025, CV 3456/BGDĐT-GDPT – mức NC1): Tự tìm kiếm, lựa chọn, đối chiếu độ tin cậy của tư liệu văn học số (1.1.NC1a, 1.2.NC1a) và tổ chức lưu trữ ghi chú đọc hiểu khoa học trên nền tảng học tập số.',
+        language: 'Năng lực số (TT 02/2025, CV 3456/BGDĐT-GDPT – mức NC1): Khai thác ví dụ ngôn ngữ trên môi trường số có chọn lọc (1.1.NC1b), phân tích sắc thái biểu đạt và đánh giá độ xác thực của phát ngôn lan truyền trực tuyến (1.2.NC1a).',
+        writing: 'Năng lực số (TT 02/2025, CV 3456/BGDĐT-GDPT – mức NC1): Thu thập, trích dẫn nguồn tài liệu số đúng quy chuẩn (1.1.NC1a), soạn thảo và chỉnh sửa văn bản số bảo đảm tôn trọng bản quyền khi tạo lập bài viết.',
+        speaking: 'Năng lực số (TT 02/2025, CV 3456/BGDĐT-GDPT – mức NC1): Hợp tác xây dựng slide/sản phẩm thuyết trình số và tương tác, phản hồi mang tính xây dựng trên môi trường trực tuyến phù hợp bối cảnh học tập.',
+        review: 'Năng lực số (TT 02/2025, CV 3456/BGDĐT-GDPT – mức NC1): Hệ thống hóa kiến thức bằng sơ đồ tư duy/tài liệu số và kiểm chứng nguồn ôn tập chính thống trước khi chia sẻ cho bạn học.',
+      };
+
+      const safetyByCat = {
+        reading: 'Giáo dục an toàn mạng (CV 6206/BGDĐT-GDPT, QĐ 3307/QĐ-BGDĐT): Kiểm chứng nguồn tin về tác giả, tác phẩm; nhận diện thông tin sai lệch, trích dẫn cắt ghép hoặc nội dung giả mạo trên mạng xã hội; không nhấn link lạ/mã QR không rõ nguồn gốc.',
+        language: 'Giáo dục an toàn mạng (CV 6206/BGDĐT-GDPT, QĐ 3307/QĐ-BGDĐT): Nhận diện ngôn ngữ thao túng cảm xúc, tin giả, tin nhắn giả danh lừa đảo trực tuyến; giữ thái độ giao tiếp văn minh, không lan truyền bình luận công kích hay bắt nạt trên mạng (4.3.NC1b).',
+        writing: 'Giáo dục an toàn mạng (CV 6206/BGDĐT-GDPT, QĐ 3307/QĐ-BGDĐT): Bảo vệ dữ liệu cá nhân và quyền riêng tư khi đăng tải/nộp bài trực tuyến (4.1.NC1c); biết cách lưu bằng chứng, chặn, báo cáo và tìm hỗ trợ từ giáo viên/người tin cậy (Tổng đài 111 khi cần) nếu gặp sự cố mạng.',
+        speaking: 'Giáo dục an toàn mạng (CV 6206/BGDĐT-GDPT, QĐ 3307/QĐ-BGDĐT): Tôn trọng hình ảnh, dữ liệu riêng tư của bản thân và bạn học khi quay/chụp thuyết trình; ứng xử nhân văn, phòng tránh bắt nạt trực tuyến và bảo vệ an sinh số (4.3.NC1a–b).',
+        review: 'Giáo dục an toàn mạng (CV 6206/BGDĐT-GDPT, QĐ 3307/QĐ-BGDĐT): Bảo mật tài khoản học tập bằng mật khẩu mạnh/xác thực 2 lớp (4.1.NC1a); cảnh giác với đường dẫn chia sẻ đề thi giả mạo hoặc lừa đảo trực tuyến.',
+      };
+
+      const aiSafetyText = 'Sử dụng AI an toàn (CV 6206/BGDĐT-GDPT, QĐ 3307/QĐ-BGDĐT): Hiểu rằng AI có thể sai lệch hoặc tạo nội dung giả (deepfake/ảo giác thông tin); không nhập dữ liệu cá nhân/dữ liệu học sinh vào công cụ AI; dùng AI minh bạch để tham khảo và kiểm chứng, đảm bảo trung thực học thuật.';
+
+      if (ds.includeNls) lines.push(nlsByCat[cat] || nlsByCat.reading);
+      if (ds.includeSafety) lines.push(safetyByCat[cat] || safetyByCat.reading);
+      if (ds.includeAiSafety) lines.push(aiSafetyText);
+
+      // Preserve any existing NLS/AI codes already attached in PPCT rows
+      const extraFocus = (docItem?.periods || [])
+        .map((p) => {
+          const row = state.ppctRows.find((r) => r.ppct === p.ppct);
+          return row?.focus || '';
+        })
+        .filter((txt) => /năng lực số|nls|1\.\d+nc|4\.\d+nc|năng lực ai|12\.a|11\.c/i.test(txt));
+      if (extraFocus.length > 0 && (ds.includeNls || ds.includeSafety || ds.includeAiSafety)) {
+        const uniq = [...new Set(extraFocus.map((s) => s.replace(/\s+/g, ' ').trim()))];
+        uniq.slice(0, 2).forEach((s) => lines.push(`Ghi chú PPCT hiện có: ${s}`));
+      }
+
+      return lines;
+    }
+
+    function getDigitalSafetyPromptDirective() {
+      const ds = state.digitalSafety || {};
+      if (!ds.enabled) return '';
+      const parts = [];
+      if (ds.includeNls) parts.push('Năng lực số theo Thông tư 02/2025/TT-BGDĐT và Công văn 3456/BGDĐT-GDPT (cấp THPT – mức Nâng cao 1 / NC1)');
+      if (ds.includeSafety) parts.push('Giáo dục an toàn mạng theo Công văn 6206/BGDĐT-GDPT (14/09/2026) và Quyết định 3307/QĐ-BGDĐT (12/11/2026)');
+      if (ds.includeAiSafety) parts.push('Sử dụng AI an toàn, kiểm chứng nguồn tin và trung thực học thuật (không nhập dữ liệu cá nhân vào AI)');
+      if (parts.length === 0) return '';
+      return `TÍCH HỢP BẮT BUỘC (vào mục Năng lực và hoạt động học phù hợp): ${parts.join('; ')}.`;
+    }
+
+    function syncDigitalSafetyControlsFromState() {
+      const ds = state.digitalSafety || {};
+      if ($('expIncDigitalSafety')) $('expIncDigitalSafety').checked = !!ds.enabled;
+      if ($('dsIncludeNls')) $('dsIncludeNls').checked = !!ds.includeNls;
+      if ($('dsIncludeSafety')) $('dsIncludeSafety').checked = !!ds.includeSafety;
+      if ($('dsIncludeAiSafety')) $('dsIncludeAiSafety').checked = !!ds.includeAiSafety;
+      if ($('dsPresetMode')) $('dsPresetMode').value = ds.presetMode || 'auto';
+      if ($('digitalSafetyOptionsBox')) $('digitalSafetyOptionsBox').classList.toggle('hidden', !ds.enabled);
     }
 
     function renderA4Preview() {
@@ -2753,6 +2897,22 @@ IV. RÚT KINH NGHIỆM SAU BÀI DẠY
 
         children.push(new Paragraph({ spacing: { before: 80, after: 20 }, children: [new TextRun({ text: '3. Về phẩm chất:', bold: true, color: '4338CA', size: pt, font })] }));
         children.push(...makeLines(pFirst.qualities || state.sharedQualities));
+
+        const dsDocxLines = buildDigitalSafetyLines(docItem);
+        if (dsDocxLines.length > 0) {
+          children.push(new Paragraph({
+            spacing: { before: 80, after: 20 },
+            shading: { type: ShadingType.CLEAR, fill: 'ECFEFF' },
+            children: [new TextRun({ text: '4. Năng lực số & Giáo dục an toàn mạng (TT 02/2025, CV 3456, CV 6206, QĐ 3307):', bold: true, color: '0E7490', size: pt, font })],
+          }));
+          dsDocxLines.forEach((line) => {
+            children.push(new Paragraph({
+              spacing: { before: 15, after: 20 },
+              indent: { left: 220 },
+              children: [new TextRun({ text: `• ${line}`, size: pt, font })],
+            }));
+          });
+        }
 
         // II. THIẾT BỊ
         children.push(makeHeading('II. THIẾT BỊ DẠY HỌC VÀ HỌC LIỆU', 'B45309', 'FFFBEB'));
@@ -3169,6 +3329,26 @@ IV. RÚT KINH NGHIỆM SAU BÀI DẠY
         }
       }
 
+      // Digital Competence & Online Safety controls wiring
+      syncDigitalSafetyControlsFromState();
+      const bindDsToggle = (id, key) => {
+        const el = $(id);
+        if (!el) return;
+        el.addEventListener('change', () => {
+          state.digitalSafety[key] = el.type === 'checkbox' ? el.checked : el.value;
+          if (id === 'expIncDigitalSafety' && $('digitalSafetyOptionsBox')) {
+            $('digitalSafetyOptionsBox').classList.toggle('hidden', !el.checked);
+          }
+          saveDraftToStorage();
+          renderA4Preview();
+        });
+      };
+      bindDsToggle('expIncDigitalSafety', 'enabled');
+      bindDsToggle('dsIncludeNls', 'includeNls');
+      bindDsToggle('dsIncludeSafety', 'includeSafety');
+      bindDsToggle('dsIncludeAiSafety', 'includeAiSafety');
+      bindDsToggle('dsPresetMode', 'presetMode');
+
       // Built-in Grade 12 Lesson Library wiring
       if ($('builtinLesson12Bai')) {
         populateBuiltinLesson12Units();
@@ -3515,7 +3695,7 @@ IV. RÚT KINH NGHIỆM SAU BÀI DẠY
             })),
           };
           const prompt = `Bạn là chuyên gia giáo dục phổ thông Việt Nam (Công văn 5512, Phụ lục IV).
-${(aiCfg.teacherRules || '').trim() ? `YÊU CẦU RIÊNG BẮT BUỘC CỦA GIÁO VIÊN (áp dụng xuyên suốt cho mọi tiết):\n${aiCfg.teacherRules.trim()}\n\n` : ''}Hãy thực hiện yêu cầu của giáo viên: "${instruction}"
+${(aiCfg.teacherRules || '').trim() ? `YÊU CẦU RIÊNG BẮT BUỘC CỦA GIÁO VIÊN (áp dụng xuyên suốt cho mọi tiết):\n${aiCfg.teacherRules.trim()}\n\n` : ''}${getDigitalSafetyPromptDirective() ? `${getDigitalSafetyPromptDirective()}\n\n` : ''}Hãy thực hiện yêu cầu của giáo viên: "${instruction}"
 
 Dữ liệu hiện tại (JSON):
 ${JSON.stringify(payload).slice(0, 28000)}
@@ -3602,7 +3782,7 @@ Hãy SOẠN MỚI HOÀN CHỈNH giáo án (kế hoạch bài dạy) sau:
 - Tổng số tiết: ${numPeriods} tiết (bắt đầu từ Tuần ${startWeek}, Tiết PPCT ${startPpct})
 - Phân bổ hợp lý: mỗi tuần khoảng 2–3 tiết (hoặc theo mạch bài học).
 - Yêu cầu ngữ văn: câu hỏi gợi mở sâu sắc, sản phẩm dự kiến rõ ràng, bám sát đặc trưng thể loại.
-${savedRules ? `\nYÊU CẦU RIÊNG BẮT BUỘC CỦA GIÁO VIÊN:\n${savedRules}` : ''}
+${savedRules ? `\nYÊU CẦU RIÊNG BẮT BUỘC CỦA GIÁO VIÊN:\n${savedRules}` : ''}${getDigitalSafetyPromptDirective() ? `\n${getDigitalSafetyPromptDirective()}` : ''}
 ${extraNotes ? `\nGHI CHÚ BỔ SUNG CHO BÀI NÀY:\n${extraNotes}` : ''}
 
 Chỉ trả về JSON hợp lệ theo đúng cấu trúc (không kèm markdown):
@@ -3801,7 +3981,7 @@ Yêu cầu: Phải tạo đủ ĐÚNG ${numPeriods} phần tử trong mảng "pe
           const savedRules = (aiCfg.teacherRules || '').trim();
           const prompt = `Bạn là trợ lý chuyên môn giáo dục Việt Nam (môn Ngữ văn, Chương trình GDPT 2018 - Kết nối tri thức với cuộc sống).
 Nhiệm vụ: ĐỌC KỸ, PHÂN TÍCH các tệp tài liệu do giáo viên đính kèm bên dưới và TẠO RA MỘT TỆP MỚI HOÀN CHỈNH theo yêu cầu.
-${savedRules ? `\nYÊU CẦU RIÊNG CỦA GIÁO VIÊN:\n${savedRules}\n` : ''}
+${savedRules ? `\nYÊU CẦU RIÊNG CỦA GIÁO VIÊN:\n${savedRules}\n` : ''}${getDigitalSafetyPromptDirective() ? `\n${getDigitalSafetyPromptDirective()}\n` : ''}
 YÊU CẦU CỤ THỂ CHO TỆP MỚI:
 "${req}"
 
@@ -4023,6 +4203,479 @@ Yêu cầu trình bày:
 
       lucide.createIcons();
     });
-  </script>
+  
+    // =============================================
+    // POWERPOINT (.PPTX) SLIDE DECK GENERATOR (7–10 SLIDES)
+    // =============================================
+    let currentPptxSlides = [];
+    let currentPptxPeriodId = '';
+
+    function openPptxModal() {
+      if (!state.periods || state.periods.length === 0) {
+        showToast('Hãy nạp và tách giáo án trước khi xuất trình chiếu (.pptx).', 'warn');
+        return;
+      }
+      const sel = $('pptxPeriodSelect');
+      sel.innerHTML = state.periods.map((p) =>
+        `<option value="${escapeHtml(p.id)}">${escapeHtml(p.week)} • ${escapeHtml(p.ppct)}: ${escapeHtml(p.title)}</option>`
+      ).join('');
+
+      // Pre-select currently checked period in Step 3 if available
+      if (state.exportScope === 'period' && state.selectedExportIds?.length > 0) {
+        const match = state.periods.find((p) => p.id === state.selectedExportIds[0]);
+        if (match) sel.value = match.id;
+      }
+      currentPptxPeriodId = sel.value;
+      $('pptxModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+
+      // Auto build offline preview immediately if empty so modal opens ready
+      if (currentPptxSlides.length === 0) {
+        generatePptxOffline();
+      }
+    }
+
+    function closePptxModal() {
+      $('pptxModal').classList.add('hidden');
+    }
+
+    function getSelectedPptxPeriod() {
+      const id = $('pptxPeriodSelect')?.value;
+      return state.periods.find((p) => p.id === id) || state.periods[0] || null;
+    }
+
+    function splitTextToBullets(text, maxBullets = 6, maxLen = 150) {
+      const raw = String(text || '')
+        .replace(/\r/g, '')
+        .split(/\n+/)
+        .map((s) => s.replace(/^[-•+*–]\s*/, '').replace(/\s+/g, ' ').trim())
+        .filter((s) => s.length > 3);
+      const out = [];
+      for (const line of raw) {
+        if (out.length >= maxBullets) break;
+        out.push(line.length > maxLen ? line.slice(0, maxLen - 1).trim() + '…' : line);
+      }
+      return out;
+    }
+
+    function generatePptxOffline() {
+      const p = getSelectedPptxPeriod();
+      if (!p) return;
+      currentPptxPeriodId = p.id;
+      const targetCount = Math.max(7, Math.min(10, Number($('pptxSlideCount').value) || 8));
+      const school = $('metaSchool').value.trim() || 'THPT Quang Trung';
+      const teacher = $('metaTeacher').value.trim() || 'Trần Mỹ Ánh';
+      const grade = $('metaGrade').value.trim() || 'Ngữ văn 12';
+      const year = $('metaYear').value.trim() || '2026 - 2027';
+
+      const slides = [];
+
+      // Slide 1: Cover
+      slides.push({
+        type: 'Bìa bài học',
+        title: p.title || state.topicTitle || 'BÀI HỌC NGỮ VĂN',
+        bullets: [
+          `${grade} • ${p.week || ''} • ${p.ppct || ''}`,
+          `Thời lượng: ${p.duration || '45 phút (1 tiết)'}`,
+          `Giáo viên: ${teacher} — ${school}`,
+          `Năm học: ${year}`,
+        ].filter(Boolean),
+        notes: 'Chào lớp, giới thiệu tên bài học và mạch nội dung chính của tiết học.',
+      });
+
+      // Slide 2: Mục tiêu (+ Năng lực số & An toàn mạng nếu bật)
+      const objBullets = [];
+      const kFirst = splitTextToBullets(p.knowledge || state.sharedKnowledge, 2, 130);
+      const sFirst = splitTextToBullets(p.skills || state.sharedSkills, 2, 130);
+      const qFirst = splitTextToBullets(p.qualities || state.sharedQualities, 1, 130);
+      kFirst.forEach((b) => objBullets.push(`Kiến thức: ${b}`));
+      sFirst.forEach((b) => objBullets.push(`Năng lực: ${b}`));
+      qFirst.forEach((b) => objBullets.push(`Phẩm chất: ${b}`));
+      if (state.digitalSafety?.enabled) {
+        const dsLines = buildDigitalSafetyLines({ periods: [p] });
+        if (dsLines[0]) objBullets.push(dsLines[0].length > 140 ? dsLines[0].slice(0, 139) + '…' : dsLines[0]);
+      }
+      slides.push({
+        type: 'Mục tiêu',
+        title: 'MỤC TIÊU CẦN ĐẠT',
+        bullets: objBullets.length ? objBullets.slice(0, 6) : ['Nắm được kiến thức trọng tâm của bài học.', 'Rèn kỹ năng đọc hiểu, phân tích và trình bày.', 'Phát triển phẩm chất và thái độ học tập tích cực.'],
+        notes: 'Giáo viên trình chiếu nhanh mục tiêu để học sinh nắm định hướng bài học.',
+      });
+
+      // Parse activities from content
+      const acts = parseActivitiesFromContent(p.content || '');
+      const hasActs = acts && acts.length > 0;
+
+      // Slide 3: Khởi động
+      const warmupText = hasActs ? `${acts[0].content || ''}\n${acts[0].org || ''}` : (p.content || '');
+      const warmupBullets = splitTextToBullets(warmupText, 4, 140);
+      slides.push({
+        type: 'Khởi động',
+        title: hasActs ? acts[0].title.replace(/^Hoạt động\s*1\s*[:.]?\s*/i, 'KHỞI ĐỘNG: ') : 'HOẠT ĐỘNG 1: KHỞI ĐỘNG',
+        bullets: warmupBullets.length ? warmupBullets : ['Câu hỏi gợi mở kết nối trải nghiệm học sinh với chủ đề bài học.', 'Học sinh suy nghĩ cá nhân (1 phút) và chia sẻ nhanh trước lớp.'],
+        notes: 'Tạo không khí hào hứng, kích thích sự tò mò của học sinh trước khi vào bài mới.',
+      });
+
+      // Middle slides: Hình thành kiến thức (fill up to targetCount - 2)
+      const middleSlots = Math.max(2, targetCount - 5);
+      const rawBodyLines = splitTextToBullets(
+        hasActs && acts.length > 1
+          ? acts.slice(1, Math.max(2, acts.length - 1)).map((a) => `${a.title}\n${a.content || ''}\n${a.product || ''}`).join('\n')
+          : (p.content || ''),
+        middleSlots * 4,
+        145
+      );
+      for (let i = 0; i < middleSlots; i++) {
+        const chunk = rawBodyLines.slice(i * 4, (i + 1) * 4);
+        slides.push({
+          type: 'Kiến thức mới',
+          title: `KHÁM PHÁ KIẾN THỨC (PHẦN ${i + 1})`,
+          bullets: chunk.length ? chunk : [
+            'Học sinh làm việc nhóm/cặp đôi hoàn thành phiếu học tập.',
+            'Phân tích chi tiết, dẫn chứng tiêu biểu trong văn bản.',
+            'Đại diện nhóm báo cáo; lớp nhận xét, bổ sung.',
+            'Giáo viên chốt kiến thức trọng tâm lên bảng.',
+          ],
+          notes: `Dành 7–10 phút cho phần khám phá kiến thức ${i + 1}, gọi học sinh nhận xét lẫn nhau.`,
+        });
+      }
+
+      // Luyện tập
+      const practiceAct = hasActs && acts.length >= 3 ? acts[acts.length - 2] : null;
+      const pracBullets = splitTextToBullets(practiceAct ? `${practiceAct.content || ''}\n${practiceAct.product || ''}` : (p.content || '').slice(-600), 4, 140);
+      slides.push({
+        type: 'Luyện tập',
+        title: 'LUYỆN TẬP & THẢO LUẬN',
+        bullets: pracBullets.length ? pracBullets : [
+          'Câu hỏi nhanh củng cố kiến thức trọng tâm.',
+          'Hoàn thành bài tập vận dụng ngắn trên phiếu học tập/vở.',
+          'Nhận xét, chấm điểm quá trình cho nhóm trình bày tốt.',
+        ],
+        notes: 'Củng cố ngay tại lớp, sửa lỗi diễn đạt và chốt ý chính.',
+      });
+
+      // Vận dụng & Dặn dò
+      const hwBullets = splitTextToBullets(p.homework || 'Hoàn thành nhiệm vụ vận dụng vào vở.\nÔn lại kiến thức trọng tâm của tiết học.\nChuẩn bị bài học tiếp theo theo PPCT.', 4, 140);
+      if (state.digitalSafety?.enabled && state.digitalSafety?.includeSafety && slides.length < targetCount - 1) {
+        slides.push({
+          type: 'An toàn số',
+          title: 'LƯU Ý NĂNG LỰC SỐ & AN TOÀN MẠNG',
+          bullets: buildDigitalSafetyLines({ periods: [p] }).map((s) => s.length > 155 ? s.slice(0, 154) + '…' : s).slice(0, 4),
+          notes: 'Nhắc nhở ngắn gọn 1–2 phút về kiểm chứng nguồn tin, bảo vệ dữ liệu cá nhân và sử dụng AI có trách nhiệm.',
+        });
+      }
+      slides.push({
+        type: 'Vận dụng',
+        title: 'VẬN DỤNG & DẶN DÒ',
+        bullets: hwBullets.length ? hwBullets : ['Hoàn thành bài tập vận dụng về nhà.', 'Đọc trước văn bản/nội dung tiết tiếp theo.'],
+        notes: 'Tổng kết bài học, giao nhiệm vụ về nhà và nhắc hạn nộp bài.',
+      });
+
+      currentPptxSlides = slides.slice(0, 10);
+      renderPptxSlidesPreview();
+      showToast(`Đã tạo nhanh ${currentPptxSlides.length} slide offline cho ${p.ppct}!`);
+    }
+
+    async function generatePptxWithAi() {
+      const p = getSelectedPptxPeriod();
+      if (!p) return;
+      if (!aiCfg?.apiKey) {
+        showToast('Chưa nhập Gemini API Key — đang tạo nhanh bản offline thay thế!', 'warn');
+        generatePptxOffline();
+        return;
+      }
+
+      currentPptxPeriodId = p.id;
+      const targetCount = Math.max(7, Math.min(10, Number($('pptxSlideCount').value) || 8));
+      const school = $('metaSchool').value.trim() || 'THPT Quang Trung';
+      const teacher = $('metaTeacher').value.trim() || 'Trần Mỹ Ánh';
+      const grade = $('metaGrade').value.trim() || 'Ngữ văn 12';
+      const savedRules = (aiCfg.teacherRules || '').trim();
+      const dsDirective = typeof getDigitalSafetyPromptDirective === 'function' ? getDigitalSafetyPromptDirective() : '';
+
+      const btn = $('btnGeneratePptxAi');
+      btn.disabled = true;
+      $('btnGeneratePptxAiText').textContent = 'AI đang tạo slide...';
+      try {
+        const prompt = `Bạn là giáo viên giỏi môn Ngữ văn THPT tại Việt Nam, chuyên thiết kế bài giảng PowerPoint sinh động, súc tích, đúng chuẩn Công văn 5512.
+Hãy tạo ĐÚNG ${targetCount} slide trình chiếu (từ 7 đến 10 slide) cho tiết học sau:
+- Trường: ${school} | Giáo viên: ${teacher} | Khối lớp: ${grade}
+- Tuần: ${p.week} | Tiết PPCT: ${p.ppct} | Thời lượng: ${p.duration || '45 phút (1 tiết)'}
+- Tên bài học: ${p.title}
+- Kiến thức: ${p.knowledge || state.sharedKnowledge || ''}
+- Kỹ năng/Năng lực: ${p.skills || state.sharedSkills || ''}
+- Phẩm chất: ${p.qualities || state.sharedQualities || ''}
+- Nội dung chi tiết tiết học:
+${(p.content || '').slice(0, 9000)}
+${savedRules ? `\nYÊU CẦU RIÊNG CỦA GIÁO VIÊN:\n${savedRules}` : ''}
+${dsDirective ? `\n${dsDirective}` : ''}
+
+Quy tắc trình bày mỗi slide:
+- Slide 1 là bìa bài học. Slide 2 là Mục tiêu cần đạt. Các slide giữa là Khởi động, Khám phá kiến thức (tách gọn dễ chiếu trên máy chiếu), Luyện tập/Thảo luận. Slide cuối là Vận dụng & Dặn dò.
+- Mỗi slide có 3–5 ý gạch đầu dòng ngắn gọn (dưới 22 từ/ý) để học sinh dễ nhìn trên màn chiếu.
+- Có ghi chú ngắn cho giáo viên (notes) ở mỗi slide.
+
+Chỉ trả về JSON hợp lệ theo đúng cấu trúc (không kèm markdown):
+{
+  "slides": [
+    {
+      "type": "Bìa bài học",
+      "title": "...",
+      "bullets": ["...", "..."],
+      "notes": "..."
+    }
+  ]
+}`;
+
+        const { text, model } = await callGeminiWithAutoFallback(aiCfg.apiKey, prompt, true);
+        const parsed = extractJsonFromText(text);
+        if (!parsed || !Array.isArray(parsed.slides) || parsed.slides.length < 3) {
+          throw new Error('Phản hồi AI không đúng định dạng slide JSON.');
+        }
+        currentPptxSlides = parsed.slides.slice(0, 10).map((s) => ({
+          type: String(s.type || 'Nội dung').trim(),
+          title: String(s.title || 'Tiêu đề slide').trim(),
+          bullets: Array.isArray(s.bullets) ? s.bullets.map((b) => String(b).trim()).filter(Boolean) : [],
+          notes: String(s.notes || '').trim(),
+        }));
+        renderPptxSlidesPreview();
+        showToast(`AI (${model}) đã tạo ${currentPptxSlides.length} slide cho ${p.ppct}!`);
+      } catch (err) {
+        console.error(err);
+        showToast('Không gọi được Gemini AI: ' + (err.message || err), 'warn');
+      } finally {
+        btn.disabled = false;
+        $('btnGeneratePptxAiText').textContent = 'Tạo bằng AI (Gemini)';
+      }
+    }
+
+    function renderPptxSlidesPreview() {
+      const container = $('pptxSlidesPreview');
+      const preset = getColorPreset();
+      $('pptxSlideSummary').textContent = `${currentPptxSlides.length} slide`;
+      $('btnDownloadPptxFile').disabled = currentPptxSlides.length === 0;
+
+      if (currentPptxSlides.length === 0) {
+        container.innerHTML = `<div class="py-12 text-center text-slate-400 text-sm">Chưa có slide nào. Hãy bấm <b>Tạo bằng AI (Gemini)</b> hoặc <b>Tạo nhanh offline</b>.</div>`;
+        return;
+      }
+
+      container.innerHTML = currentPptxSlides.map((s, idx) => `
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-3.5 py-2 flex items-center justify-between gap-2 border-b border-slate-100" style="background:${preset.soft};">
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-extrabold text-white px-2 py-0.5 rounded-full" style="background:${preset.primary};">Slide ${idx + 1}</span>
+              <span class="text-[11px] font-bold text-slate-700">${escapeHtml(s.type || 'Nội dung')}</span>
+            </div>
+            <button type="button" data-del-slide="${idx}" class="text-[11px] font-semibold text-rose-600 hover:underline">Xóa</button>
+          </div>
+          <div class="p-3.5 grid grid-cols-1 md:grid-cols-12 gap-3">
+            <div class="md:col-span-7 space-y-2">
+              <label class="block text-[10px] font-bold text-slate-500 uppercase">Tiêu đề slide</label>
+              <input type="text" data-slide-title="${idx}" value="${escapeHtml(s.title)}"
+                class="w-full px-2.5 py-1.5 text-xs font-bold rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <label class="block text-[10px] font-bold text-slate-500 uppercase">Nội dung gạch đầu dòng (mỗi dòng 1 ý)</label>
+              <textarea rows="4" data-slide-bullets="${idx}"
+                class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed">${escapeHtml((s.bullets || []).join('\n'))}</textarea>
+            </div>
+            <div class="md:col-span-5 space-y-2">
+              <label class="block text-[10px] font-bold text-slate-500 uppercase">Ghi chú giáo viên (Speaker Notes)</label>
+              <textarea rows="6" data-slide-notes="${idx}"
+                class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 bg-amber-50/40 focus:outline-none focus:ring-2 focus:ring-amber-400 leading-relaxed">${escapeHtml(s.notes || '')}</textarea>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('[data-slide-title]').forEach((el) => {
+        el.addEventListener('input', (e) => {
+          currentPptxSlides[Number(e.target.dataset.slideTitle)].title = e.target.value;
+        });
+      });
+      container.querySelectorAll('[data-slide-bullets]').forEach((el) => {
+        el.addEventListener('input', (e) => {
+          currentPptxSlides[Number(e.target.dataset.slideBullets)].bullets = e.target.value
+            .split('\n')
+            .map((x) => x.replace(/^[-•+*]\s*/, '').trim())
+            .filter(Boolean);
+        });
+      });
+      container.querySelectorAll('[data-slide-notes]').forEach((el) => {
+        el.addEventListener('input', (e) => {
+          currentPptxSlides[Number(e.target.dataset.slideNotes)].notes = e.target.value;
+        });
+      });
+      container.querySelectorAll('[data-del-slide]').forEach((el) => {
+        el.addEventListener('click', (e) => {
+          const idx = Number(e.target.dataset.delSlide);
+          currentPptxSlides.splice(idx, 1);
+          renderPptxSlidesPreview();
+        });
+      });
+    }
+
+    async function downloadPptxFile() {
+      if (!window.PptxGenJS) {
+        showToast('Thư viện tạo PowerPoint chưa tải xong, vui lòng kiểm tra kết nối mạng và thử lại.', 'warn');
+        return;
+      }
+      if (!currentPptxSlides.length) return;
+      const p = getSelectedPptxPeriod();
+      const preset = getColorPreset();
+      const primaryHex = (preset.primaryHex || 'BE123C').replace('#', '');
+      const softHex = (preset.softHex || 'FFF1F2').replace('#', '');
+      const school = $('metaSchool').value.trim() || 'THPT Quang Trung';
+      const teacher = $('metaTeacher').value.trim() || 'Trần Mỹ Ánh';
+      const grade = $('metaGrade').value.trim() || 'Ngữ văn 12';
+
+      const pptx = new PptxGenJS();
+      pptx.layout = 'LAYOUT_16x9';
+      pptx.author = teacher;
+      pptx.company = school;
+      pptx.title = `${p?.ppct || ''} - ${p?.title || 'Bài giảng Ngữ văn'}`;
+
+      currentPptxSlides.forEach((s, idx) => {
+        const slide = pptx.addSlide();
+        if (idx === 0) {
+          // Cover Slide
+          slide.background = { color: primaryHex };
+          slide.addShape(pptx.ShapeType.rect, { x: 0, y: 4.9, w: 10, h: 0.72, fill: { color: '0F172A', transparency: 25 } });
+          slide.addText(school.toUpperCase(), { x: 0.7, y: 0.65, w: 8.6, h: 0.4, fontSize: 14, bold: true, color: 'FDE68A', fontFace: 'Arial' });
+          slide.addText(s.title || 'BÀI HỌC NGỮ VĂN', { x: 0.7, y: 1.55, w: 8.6, h: 1.6, fontSize: 32, bold: true, color: 'FFFFFF', fontFace: 'Arial', valign: 'middle' });
+          slide.addText((s.bullets || []).join('\n'), { x: 0.7, y: 3.35, w: 8.6, h: 1.35, fontSize: 16, color: 'F8FAFC', fontFace: 'Arial', lineSpacingMultiple: 1.35 });
+          slide.addText(`Giáo viên: ${teacher}  •  ${grade}  •  Code Thầy Trường`, { x: 0.7, y: 5.05, w: 8.6, h: 0.4, fontSize: 12, color: 'E2E8F0', fontFace: 'Arial' });
+        } else {
+          // Content Slide
+          slide.background = { color: 'FFFFFF' };
+          slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 10, h: 0.14, fill: { color: primaryHex } });
+          slide.addShape(pptx.ShapeType.roundRect, { x: 0.6, y: 0.35, w: 1.9, h: 0.36, fill: { color: softHex }, line: { color: primaryHex, width: 1 }, rectRadius: 0.1 });
+          slide.addText(String(s.type || `Slide ${idx + 1}`).toUpperCase(), { x: 0.6, y: 0.35, w: 1.9, h: 0.36, fontSize: 10, bold: true, color: primaryHex, align: 'center', valign: 'middle', fontFace: 'Arial' });
+          slide.addText(s.title || '', { x: 0.6, y: 0.82, w: 8.8, h: 0.7, fontSize: 22, bold: true, color: primaryHex, fontFace: 'Arial', valign: 'middle' });
+          slide.addShape(pptx.ShapeType.line, { x: 0.6, y: 1.56, w: 8.8, h: 0, line: { color: 'CBD5E1', width: 1 } });
+
+          const bulletItems = (s.bullets || []).map((b) => ({
+            text: b,
+            options: { bullet: { indent: 18 }, spaceAfter: 12, fontSize: 16, color: '1E293B', fontFace: 'Arial' },
+          }));
+          if (bulletItems.length > 0) {
+            slide.addText(bulletItems, { x: 0.7, y: 1.75, w: 8.6, h: 3.15, valign: 'top' });
+          }
+
+          slide.addText(`${school}  •  ${p?.ppct || ''}  •  ${grade}`, { x: 0.6, y: 5.18, w: 6.5, h: 0.3, fontSize: 9.5, color: '64748B', fontFace: 'Arial' });
+          slide.addText(`Slide ${idx + 1}/${currentPptxSlides.length}`, { x: 7.5, y: 5.18, w: 1.9, h: 0.3, fontSize: 9.5, bold: true, color: primaryHex, align: 'right', fontFace: 'Arial' });
+        }
+        if (s.notes) slide.addNotes(s.notes);
+      });
+
+      const fileName = `Slide_${sanitizeFilenamePart(p?.ppct || 'Tiet', 18)}_${sanitizeFilenamePart(p?.title || 'Bai_hoc', 45)}.pptx`;
+      try {
+        await pptx.writeFile({ fileName });
+        showToast(`Đã tải trình chiếu ${fileName} (${currentPptxSlides.length} slide)!`);
+      } catch (err) {
+        console.error(err);
+        showToast('Lỗi khi xuất file PowerPoint: ' + (err.message || err), 'warn');
+      }
+    }
+
+    // Wire PPTX modal events
+    document.addEventListener('DOMContentLoaded', () => {
+      if ($('btnOpenPptxModal')) {
+        $('btnOpenPptxModal').addEventListener('click', openPptxModal);
+        $('btnClosePptxModal').addEventListener('click', closePptxModal);
+        $('btnGeneratePptxAi').addEventListener('click', generatePptxWithAi);
+        $('btnGeneratePptxOffline').addEventListener('click', generatePptxOffline);
+        $('btnDownloadPptxFile').addEventListener('click', downloadPptxFile);
+        $('btnAddPptxSlide').addEventListener('click', () => {
+          currentPptxSlides.push({
+            type: 'Nội dung',
+            title: `SLIDE MỚI ${currentPptxSlides.length + 1}`,
+            bullets: ['Ý chính 1...', 'Ý chính 2...'],
+            notes: '',
+          });
+          renderPptxSlidesPreview();
+        });
+        $('pptxPeriodSelect').addEventListener('change', () => {
+          currentPptxSlides = [];
+          generatePptxOffline();
+        });
+        $('pptxModal').addEventListener('click', (e) => {
+          if (e.target === $('pptxModal')) closePptxModal();
+        });
+      }
+    });
+</script>
+
+  <!-- MODAL: XUẤT TRÌNH CHIẾU POWERPOINT (.PPTX) 7–10 SLIDE -->
+  <div id="pptxModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden">
+      <!-- Header -->
+      <div class="bg-gradient-to-r from-indigo-700 to-purple-700 text-white px-5 py-3.5 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="presentation" class="w-5 h-5 text-amber-200"></i>
+          <div>
+            <h3 class="font-bold text-sm sm:text-base">Xuất trình chiếu PowerPoint (.pptx) theo từng tiết</h3>
+            <p class="text-[11px] text-indigo-100">AI tự thiết kế 7–10 slide bám sát giáo án, hỗ trợ chỉnh sửa trước khi tải về</p>
+          </div>
+        </div>
+        <button id="btnClosePptxModal" type="button" class="p-1.5 rounded-lg hover:bg-white/15 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Controls -->
+      <div class="p-4 border-b border-slate-200 bg-slate-50 grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+        <div class="md:col-span-5">
+          <label for="pptxPeriodSelect" class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Chọn tiết PPCT cần làm slide</label>
+          <select id="pptxPeriodSelect" class="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+        </div>
+        <div class="md:col-span-2">
+          <label for="pptxSlideCount" class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Số slide</label>
+          <select id="pptxSlideCount" class="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="7">7 slide</option>
+            <option value="8" selected>8 slide</option>
+            <option value="9">9 slide</option>
+            <option value="10">10 slide</option>
+          </select>
+        </div>
+        <div class="md:col-span-5 flex flex-wrap gap-2">
+          <button id="btnGeneratePptxAi" type="button"
+            class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-xs font-bold shadow transition">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span id="btnGeneratePptxAiText">Tạo bằng AI (Gemini)</span>
+          </button>
+          <button id="btnGeneratePptxOffline" type="button"
+            class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-bold transition">
+            <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-600"></i>
+            Tạo nhanh offline
+          </button>
+        </div>
+      </div>
+
+      <!-- Slides preview & editor -->
+      <div id="pptxSlidesPreview" class="flex-1 overflow-y-auto custom-scroll p-4 bg-slate-100/70 space-y-3">
+        <div class="py-12 text-center text-slate-400 text-sm">
+          Chọn một tiết học ở trên rồi nhấn <b>Tạo bằng AI (Gemini)</b> hoặc <b>Tạo nhanh offline</b> để dựng 7–10 slide trình chiếu.
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="px-5 py-3 border-t border-slate-200 bg-white flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs text-slate-600">
+          <span id="pptxSlideSummary" class="font-bold text-indigo-700">0 slide</span>
+          <span>• Khổ 16:9 widescreen • Phối màu đồng bộ giáo án</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnAddPptxSlide" type="button"
+            class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-300 transition">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Thêm slide
+          </button>
+          <button id="btnDownloadPptxFile" type="button" disabled
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-xs font-bold shadow transition">
+            <i data-lucide="download" class="w-4 h-4"></i> Tải PowerPoint (.pptx)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
